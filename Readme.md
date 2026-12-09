@@ -97,6 +97,18 @@ Calories = (Protein × 4) + (Carbohydrates × 4) + (Fat × 9)
 
 Nutritional values are scaled according to the selected portion.
 
+## Trained Model
+
+The trained EfficientNet-B0 model supports 80 Indian food classes.
+
+**Download model weights:**
+[best_model_80.pth](https://github.com/shrishraddha214/NutriVision-AI/releases/download/v1.0.0/best_model_80.pth)
+
+**Download class mapping:**
+Available in the GitHub Release assets as `class_mapping.json`.
+
+Place the downloaded model in the project's `model/` directory.
+
 ## 8. Project Structure
 
 ```text
@@ -134,8 +146,6 @@ NutriVision-AI/
 ## 10. Project Repository
 
 **GitHub:** https://github.com/shrishraddha214/NutriVision-AI
-
----
 
 ## Disclaimer
 
