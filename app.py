@@ -10,9 +10,9 @@ from nutrition.personalization import calculate_bmi,get_bmi_category,calculate_d
 from nutrition.meal_history import initialize_database,save_meal,get_meal_history,clear_meal_history
 
 st.set_page_config(page_title='NutriVision AI',page_icon='🥗',layout='wide')
-BASE=os.getenv('NUTRIVISION_BASE', r'C:\Users\91895\Downloads\NutriVision_dataset')
+BASE=os.getenv('NUTRIVISION_BASE', os.path.dirname(os.path.abspath(__file__)))
 MODEL=os.path.join(BASE,'model','best_model_80.pth'); MAP=os.path.join(BASE,'model','class_mapping_80.json')
-IFCT=os.path.join(BASE,'data','index.csv'); RECIPES=os.path.join(BASE,'data','recipe_database.json'); GUIDES=os.path.join(BASE,'data','recipe_guides.json')
+IFCT=os.path.join(BASE,'data','index.csv'); RECIPES=os.path.join(BASE,'data','recipe_database.json'); GUIDES=os.path.join(BASE,'recipe_guides.json')
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 :root{--cream:#f7f5ed;--paper:#fffdf8;--sage:#718866;--sage-dark:#536b4b;--sage-pale:#e9eee2;--ink:#263126;--muted:#788075;--line:#e7e5d9;}
@@ -261,12 +261,13 @@ def load_recipes():
     if not os.path.exists(RECIPES): return {}
     with open(RECIPES,encoding='utf-8') as f:return json.load(f)
 @st.cache_data
-def load_recipe_guides():
-    if not os.path.exists(GUIDES): return {}
-    with open(GUIDES,encoding='utf-8') as f:return json.load(f)
-try: model,class_names,device=load_model(); df=load_ifct(); recipes=load_recipes(); recipe_guides=load_recipe_guides()
+def load_recipe_guides(guides_path):
+    if not os.path.isfile(guides_path):
+        return {}
+    with open(guides_path, encoding='utf-8') as f:
+        return json.load(f)
+try: model,class_names,device=load_model(); df=load_ifct(); recipes=load_recipes(); recipe_guides=load_recipe_guides(GUIDES)
 except Exception as e: st.error('NutriVision could not load.'); st.exception(e); st.stop()
-
 CODE='Food Code; code'; NAME='Food Name; name'; PRO='Protein; protcnt'; CARB='Carbohydrate; choavldf'; FAT='Total Fat; fatce'
 for c in [CODE,NAME,PRO,CARB,FAT]:
     if c not in df.columns: st.error(f'Missing IFCT column: {c}'); st.stop()
