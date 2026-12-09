@@ -1,0 +1,22 @@
+{
+    "aloo gobi": 0,
+    "aloo paratha": 1,
+    "biryani": 2,
+    "chana masala": 3,
+    "chapati": 4,
+    "chicken wings": 5,
+    "dhokla": 6,
+    "idli": 7,
+    "jalebi": 8,
+    "masala dosa": 9,
+    "palak paneer": 10,
+    "paneer masala": 11,
+    "poha": 12,
+    "pav bhaji": 13,
+    "rajma chawal": 14,
+    "rasgulla": 15,
+    "samosa": 16,
+    "seekh kebab": 17,
+    "uttapam": 18,
+    "vada pav": 19
+}

@@ -1,0 +1,56 @@
+﻿# Python temporary files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Raw image dataset
+/khana/
+
+# Model weights and checkpoints
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.keras
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+
+# NumPy temporary/model artifacts
+*.npy
+
+# API keys and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Editor and system files
+.vscode/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Large recipe dataset
+IndianFoodDatasetCSV.csv
+
+# Temporary prediction images
+aloo tikki.png
+appe.png
+briyani.png
+pavbhaji.png
+samosa.png
+pav_bhaji_prediction_visualization.png
+
+# Root-level temporary images
+/*.png
+
+# Root-level temporary images
+/*.png

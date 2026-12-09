@@ -1,0 +1,49 @@
+{
+    "pav bhaji": {
+        "status": "prototype",
+        "ingredients": [
+            {
+                "code": "F006",
+                "grams": 100
+            },
+            {
+                "code": "D036",
+                "grams": 50
+            },
+            {
+                "code": "D075",
+                "grams": 50
+            },
+            {
+                "code": "G017",
+                "grams": 30
+            },
+            {
+                "code": "T012",
+                "grams": 10
+            }
+        ]
+    },
+
+    "samosa": {
+        "status": "prototype",
+        "ingredients": [
+            {
+                "code": "A019",
+                "grams": 35
+            },
+            {
+                "code": "F006",
+                "grams": 35
+            },
+            {
+                "code": "G017",
+                "grams": 15
+            },
+            {
+                "code": "T012",
+                "grams": 10
+            }
+        ]
+    }
+}
