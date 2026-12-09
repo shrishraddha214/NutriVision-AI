@@ -4,4 +4,6 @@ torchvision
 pandas
 numpy
 Pillow
-google-generativeai
+google-genai
+scikit-learn
+matplotlib
