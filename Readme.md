@@ -2,111 +2,150 @@
 
 ### AI-Powered Indian Food Recognition and Nutrition Analysis System
 
-NutriVision AI is an AI-based food recognition and nutrition analysis application designed to help users understand the nutritional value of Indian food through image-based food identification.
+NutriVision AI is an AI-based nutrition analysis application designed to identify Indian food items from images and provide estimated nutritional information. It combines deep learning, food classification, nutritional datasets and a conversational AI assistant to help users understand their food intake.
 
-The system uses a trained **EfficientNet-B0 deep learning model** to recognize food items from uploaded images and provides nutrition estimates based on food composition data from the **Indian Food Composition Tables (IFCT), 2017**.
-
-The application also includes meal tracking, nutritional dashboards, recipe information, and an AI-powered nutrition assistant.
-
-> **Project Status:** Under Development
+**Project Status:** Under Development
 
 ---
 
 ## 1. Problem Statement
 
-Maintaining a balanced diet requires awareness of daily calorie intake and nutritional consumption. However, manually identifying food items, estimating portion sizes, and calculating nutritional values can be time-consuming and difficult.
+Tracking daily food intake and nutritional values can be difficult, particularly for Indian meals containing multiple ingredients and varying portion sizes.
 
-Existing food-tracking methods often require users to search for food items and enter nutritional information manually.
+Traditional calorie-tracking applications often require users to manually search for food items and enter nutritional details. This process can be time-consuming and may lead to inaccurate estimates.
 
-NutriVision AI aims to simplify this process through image-based food recognition and nutrition estimation, particularly for Indian food items.
+NutriVision AI aims to simplify this process through image-based food recognition and automated nutritional estimation.
 
 ## 2. Project Objectives
 
-- Develop an AI-based system for recognizing Indian food from images.
-- Implement a deep learning model for food image classification.
-- Estimate calories, protein, carbohydrates, and fats.
-- Provide portion-based nutritional calculations.
-- Maintain meal history using a database.
-- Display nutritional information through an interactive dashboard.
-- Integrate an AI-powered assistant for nutrition-related queries.
+- Identify Indian food items from uploaded images.
+- Apply deep learning for automated food classification.
+- Estimate calories, protein, carbohydrates and fats.
+- Allow users to select their food portion size.
+- Provide recipe information and cooking instructions.
+- Maintain meal history and nutritional summaries.
+- Offer AI-powered conversational nutrition assistance.
 
 ## 3. Key Features
 
-- **Food Image Recognition:** Identifies Indian food items using EfficientNet-B0.
-- **Prediction Confidence:** Displays prediction confidence and alternative top predictions.
-- **Portion Selection:** Allows users to select food portions for nutrition estimation.
-- **Nutrition Analysis:** Estimates calories, protein, carbohydrates, and fats.
-- **Recipe Information:** Provides ingredients, preparation time, cooking time, and cooking instructions where available.
-- **Meal History:** Stores previously analysed meals.
-- **Nutrition Dashboard:** Presents nutritional information and consumption trends.
-- **AI Nutrition Assistant:** Uses Google's Gemini API to support nutrition-related conversations.
+### Food Image Recognition
+- Upload an image of an Indian food item.
+- Identify food using a trained EfficientNet-B0 model.
+- Display predicted food classes and confidence scores.
+- Support 80 food categories.
+
+### Nutritional Analysis
+- Estimate calories, protein, carbohydrates and fats.
+- Use IFCT 2017 nutritional data.
+- Calculate nutritional values according to the selected portion size.
+- Display nutritional information in an understandable format.
+
+### Recipe and Cooking Guide
+- Display ingredients and their quantities.
+- Show preparation and cooking time.
+- Provide step-by-step cooking instructions.
+- Present recipe-based nutritional estimates where available.
+
+### Dashboard and Meal History
+- Maintain records of analysed meals.
+- Display daily nutritional summaries.
+- Show calorie and macronutrient information.
+- Help users monitor their food intake over time.
+
+### NutriVision AI Assistant
+- Conversational nutrition assistance using Google's Gemini API.
+- Answer food and nutrition-related questions.
+- Provide additional guidance based on user queries.
+
+---
 
 ## 4. Technology Stack
 
-| Component | Technology |
+| Technology | Purpose |
 |---|---|
-| Programming Language | Python |
-| Frontend / Application | Streamlit |
-| Deep Learning Framework | PyTorch |
-| Image Classification Model | EfficientNet-B0 |
-| Nutrition Data | IFCT 2017 |
-| Database | SQLite |
-| AI Assistant | Google Gemini API |
-| Data Processing | Pandas, NumPy |
-| Version Control | Git and GitHub |
+| Python | Core programming language |
+| PyTorch | Deep learning framework |
+| EfficientNet-B0 | Food image classification |
+| Streamlit | Web application interface |
+| Pandas and NumPy | Data processing |
+| IFCT 2017 | Nutritional reference data |
+| SQLite | Meal history storage |
+| Google Gemini API | Conversational AI assistant |
+| Matplotlib | Data visualization |
+| Git and GitHub | Version control and source code management |
+
+---
 
 ## 5. System Methodology
 
-The application follows this workflow:
+The application follows these major stages:
 
-1. **Image Upload:** The user uploads an image of an Indian food item.
-2. **Image Preprocessing:** The image is resized and transformed into the required input format.
+1. **Image Input:** The user uploads an image of a food item.
+2. **Image Preprocessing:** The image is resized to 224 × 224 pixels and prepared for model input.
 3. **Food Classification:** The trained EfficientNet-B0 model predicts the food category.
-4. **Prediction Display:** The application displays the predicted food item, confidence, and alternative predictions.
-5. **Portion Selection:** The user confirms the food item and selects a portion.
-6. **Nutrition Estimation:** Nutritional values are estimated using available food composition data and portion information.
-7. **Meal Storage:** Analysed meals can be saved in the SQLite database.
-8. **Dashboard Analysis:** Users can review their meal history and nutritional information.
-9. **AI Assistance:** The Gemini-powered assistant provides conversational nutrition support.
+4. **Prediction Display:** The application displays predicted classes and confidence information.
+5. **Portion Selection:** The user confirms the food item and selects the portion size.
+6. **Nutrition Estimation:** Nutritional values are retrieved from the available food database and adjusted according to portion size.
+7. **Recipe Information:** Relevant ingredients, cooking instructions and preparation details are displayed where available.
+8. **Data Storage:** Meal information is stored in the SQLite database.
+9. **Dashboard:** Users can review their meal history and nutritional summaries.
+10. **AI Assistance:** The Gemini-powered assistant provides conversational nutrition support.
 
-## 6. Model Information
+---
 
-NutriVision AI uses a trained **EfficientNet-B0** model for Indian food image classification.
+## 6. Machine Learning Model
 
-- Input image size: 224 × 224 pixels
-- Number of food classes: 80
-- Training framework: PyTorch
-- Validation accuracy: 90.20%
-- Test accuracy: 90.74%
+**Model:** EfficientNet-B0
 
-Gemini is used separately as the conversational AI assistant; it is not the food image classification model.
+EfficientNet-B0 is used as the primary deep learning model for Indian food image classification.
 
-## 7. Nutrition Calculation
+### Training Configuration
 
-The application uses food composition information from IFCT 2017.
+| Parameter | Value |
+|---|---|
+| Architecture | EfficientNet-B0 |
+| Number of classes | 80 |
+| Input image size | 224 × 224 |
+| Optimizer | AdamW |
+| Learning rate | 0.0001 |
+| Weight decay | 0.0001 |
+| Training images | 92,273 |
+| Validation images | 19,772 |
+| Test images | 19,774 |
 
-Calorie estimation follows the standard macronutrient energy calculation:
+### Data Augmentation
 
-- Protein: 4 kcal/g
-- Carbohydrates: 4 kcal/g
-- Fat: 9 kcal/g
+The training pipeline uses:
+- Random Resized Crop
+- Horizontal Flip
+- Rotation
+- Color Jitter
 
-**Formula:**
+### Model Evaluation
 
-Calories = (Protein × 4) + (Carbohydrates × 4) + (Fat × 9)
+| Metric | Result |
+|---|---:|
+| Validation Accuracy | 90.20% |
+| Test Accuracy | 90.74% |
+| Test Loss | 0.3378 |
 
-Nutritional values are scaled according to the selected portion.
+These results represent the current evaluation of the trained model on the selected dataset.
 
-## Trained Model
+---
 
-Download the trained EfficientNet-B0 model and class mapping from the [v1.0.0 Release](https://github.com/shrishraddha214/NutriVision-AI/releases/tag/v1.0.0).
+## 7. Nutritional Calculation
 
-1. Download `best_model_80.pth`.
-2. Download `class_mapping.json`.
-3. Rename `class_mapping.json` to `class_mapping_80.json`.
-4. Place both files inside the project's `model/` directory.
+NutriVision AI uses nutritional information from IFCT 2017.
 
-The application supports 80 Indian food classes.
+The application estimates energy using the standard macronutrient energy factors:
+
+**Calories = (Protein × 4) + (Carbohydrates × 4) + (Fat × 9)**
+
+The nutritional values are adjusted according to the selected food portion.
+
+Recipe-based estimates are used where applicable. Results should be treated as estimates rather than exact laboratory measurements.
+
+---
 
 ## 8. Project Structure
 
@@ -114,42 +153,129 @@ The application supports 80 Indian food classes.
 NutriVision-AI/
 │
 ├── app.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── recipe_guides.json
+├── taxonomy.csv
+│
 ├── data/
 │   ├── index.csv
 │   └── recipe_database.json
 │
 ├── model/
-├── nutrition/
-├── nutrivision_model/
-├── nutrivision_model_v2/
+│   └── class_mapping_80.json
 │
-├── recipe_guides.json
-├── taxonomy.csv
-├── requirements.txt
-├── .gitignore
-└── README.md
+├── [Python modules and supporting scripts]
+│
+└── [Training and evaluation scripts]
 ```
 
-*Note: Some model weights, datasets, and other large files are excluded from the GitHub repository.*
-
-## 9. Future Scope
-
-- Expand the food classification dataset.
-- Improve recognition of visually similar Indian food items.
-- Enhance portion-size estimation.
-- Improve nutritional accuracy through better food-data mapping.
-- Add personalised dietary recommendations.
-- Improve dashboard analytics and visualisations.
-- Enhance AI assistant capabilities.
-
-## 10. Project Repository
-
-**GitHub:** https://github.com/shrishraddha214/NutriVision-AI
-
-## Disclaimer
-
-NutriVision AI provides estimated nutritional information for educational and informational purposes. Its predictions and nutritional estimates should not be treated as a substitute for professional dietary or medical advice.
+**Note:** The trained model weights are distributed separately through GitHub Releases. The original training image dataset and other excluded files are not included in the source repository.
 
 ---
 
-**Developed as a Final Year B.Tech Computer Science and Engineering (Artificial Intelligence and Machine Learning) Project.**
+## 9. Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or a compatible Python version.
+- Git.
+- Internet connection.
+- Sufficient system memory to load the deep learning model.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/shrishraddha214/NutriVision-AI.git
+cd NutriVision-AI
+```
+
+### Step 2: Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 4: Download the Trained Model
+
+Download the following files from the project release:
+
+[Download NutriVision AI v1.0.0 Release](https://github.com/shrishraddha214/NutriVision-AI/releases/tag/v1.0.0)
+
+Required files:
+
+- `best_model_80.pth`
+- `class_mapping.json`
+
+Rename `class_mapping.json` to:
+
+`class_mapping_80.json`
+
+Place both files inside the `model/` directory.
+
+### Step 5: Configure Gemini API (Optional)
+
+To enable the conversational AI assistant, obtain a Gemini API key and set it as an environment variable.
+
+Windows PowerShell:
+
+```powershell
+$env:GEMINI_API_KEY="YOUR_API_KEY"
+```
+
+Do not upload your actual API key or `.env` file to GitHub.
+
+### Step 6: Run the Application
+
+```bash
+streamlit run app.py
+```
+
+The application will open in your default web browser.
+
+---
+
+## 10. GitHub Repository
+
+**Source Code:**
+
+https://github.com/shrishraddha214/NutriVision-AI
+
+**Trained Model Release:**
+
+https://github.com/shrishraddha214/NutriVision-AI/releases/tag/v1.0.0
+
+---
+
+## 11. Future Scope
+
+- Expand the food recognition model to support additional Indian food categories.
+- Improve recognition accuracy across different lighting conditions and food presentations.
+- Improve portion-size estimation.
+- Enhance nutritional estimation using more detailed ingredient information.
+- Introduce personalized meal recommendations.
+- Improve dashboard analytics and nutritional tracking.
+- Extend the application for broader deployment and accessibility.
+
+---
+
+## 12. Disclaimer
+
+NutriVision AI is an educational and informational project. Food recognition and nutritional values are estimates and should not be considered a substitute for professional dietary or medical advice.
+
+---
+
+**Developed as a Final Year B.Tech CSE (AIML) Project.**
