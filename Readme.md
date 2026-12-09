@@ -99,15 +99,14 @@ Nutritional values are scaled according to the selected portion.
 
 ## Trained Model
 
-The trained EfficientNet-B0 model supports 80 Indian food classes.
+Download the trained EfficientNet-B0 model and class mapping from the [v1.0.0 Release](https://github.com/shrishraddha214/NutriVision-AI/releases/tag/v1.0.0).
 
-**Download model weights:**
-[best_model_80.pth](https://github.com/shrishraddha214/NutriVision-AI/releases/download/v1.0.0/best_model_80.pth)
+1. Download `best_model_80.pth`.
+2. Download `class_mapping.json`.
+3. Rename `class_mapping.json` to `class_mapping_80.json`.
+4. Place both files inside the project's `model/` directory.
 
-**Download class mapping:**
-Available in the GitHub Release assets as `class_mapping.json`.
-
-Place the downloaded model in the project's `model/` directory.
+The application supports 80 Indian food classes.
 
 ## 8. Project Structure
 
