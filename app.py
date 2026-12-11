@@ -16,12 +16,12 @@ IFCT=os.path.join(BASE,'data','index.csv'); RECIPES=os.path.join(BASE,'data','re
 
 # ---------- Single consolidated dark theme (replaces all previous light-theme blocks) ----------
 st.markdown('''<style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
 :root{
   --bg:#171321;--surface:#211B30;--surface2:#2B2240;--line:#3a2f55;
   --mango:#FFB84D;--coral:#FF7185;--turq:#54DBC8;--purple:#A98BFF;
   --text:#FFF7EF;--muted:#B9AECB;--faint:#8c80a3;
-  --display:'Bricolage Grotesque',sans-serif;--body:'Figtree',sans-serif;
+  --display:'Bricolage Grotesque','Noto Sans Devanagari',sans-serif;--body:'Figtree','Noto Sans Devanagari',sans-serif;
   color-scheme:dark;
 }
 /* ----- base canvas ----- */
@@ -193,6 +193,122 @@ a{color:var(--turq)!important}
 @media(max-width:800px){.page-title{font-size:30px}.hero-banner{padding:26px;flex-direction:column;align-items:flex-start;gap:10px}.hero-heading{font-size:32px}.hero-food{width:160px;height:140px;margin:0}.hero-food .plate{font-size:84px}.hero-food .orb{font-size:24px}.profile-facts{grid-template-columns:1fr 1fr}.block-container{padding-left:1rem;padding-right:1rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>''',unsafe_allow_html=True)
+# ---------- Language support: English / हिन्दी ----------
+# UI text is translated from a fixed dictionary (fast, offline, accurate). Nutrition numbers and ML code are untouched.
+import re as _re
+if 'lang' not in st.session_state: st.session_state['lang']='English'
+def is_hi(): return st.session_state.get('lang')=='हिन्दी'
+_PER={'today':'आज','last 7 days':'पिछले 7 दिन','last 30 days':'पिछले 30 दिन'}
+HI_EXACT={
+'Overview':'ओवरव्यू','Analyze Food':'भोजन विश्लेषण','Nutrition Dashboard':'पोषण डैशबोर्ड','Meal History':'भोजन इतिहास','About':'परिचय',
+'Name':'नाम','Age':'उम्र','Weight (kg)':'वज़न (kg)','Height (cm)':'ऊँचाई (cm)','Gender':'लिंग','Female':'महिला','Male':'पुरुष','Activity level':'गतिविधि स्तर',
+'Sedentary':'कम सक्रिय','Light':'हल्का','Moderate':'मध्यम','Active':'सक्रिय','Very active':'बहुत सक्रिय',
+'Today':'आज','Last 7 days':'पिछले 7 दिन','Last 30 days':'पिछले 30 दिन','Reporting period':'रिपोर्ट की अवधि',
+'Energy':'ऊर्जा','Protein':'प्रोटीन','Carbohydrates':'कार्बोहाइड्रेट','Fat':'वसा','Confidence':'विश्वास स्तर',
+'Preparation':'तैयारी','Cooking':'पकाना','Total time':'कुल समय','Servings':'सर्विंग',
+'Food':'भोजन','Confidence (%)':'विश्वास (%)','Portion (g)':'मात्रा (g)','Calories (kcal)':'कैलोरी (kcal)','Protein (g)':'प्रोटीन (g)','Carbs (g)':'कार्ब्स (g)','Fat (g)':'वसा (g)','Daily target (%)':'दैनिक लक्ष्य (%)','Saved at':'सेव का समय',
+}
+HI_PHRASES=[
+('NUTRITION, MADE CLEAR','पोषण, अब सरल'),('WORKSPACE','वर्कस्पेस'),('Healthy choices.<br>Happier you.','सेहतमंद चुनाव।<br>खुशहाल आप।'),
+('Understand what is on your plate.','जानिए आपकी थाली में क्या है।'),('Create a profile to personalize your nutrition insights.','अपनी पोषण जानकारी को निजी बनाने के लिए प्रोफ़ाइल बनाएँ।'),('Daily target ·','दैनिक लक्ष्य ·'),
+('YOUR PERSONAL NUTRITION SPACE','आपकी अपनी पोषण दुनिया'),('Eat well. Understand better.','अच्छा खाएँ। बेहतर समझें।'),('A thoughtful way to understand what is on your plate.','अपनी थाली को समझने का एक समझदार तरीका।'),
+('Good food starts<br>with understanding.','अच्छा खाना समझ से<br>शुरू होता है।'),('Recognise Indian meals, explore nutrition and build mindful habits — one plate at a time.','भारतीय खाने को पहचानें, पोषण जानें और सेहतमंद आदतें बनाएँ — एक-एक थाली के साथ।'),
+('Photo recognition','फ़ोटो पहचान'),('IFCT 2017 nutrition','IFCT 2017 पोषण'),('Cooking guides','पकाने की गाइड'),('AI assistant','AI सहायक'),
+('Fresh ingredients','ताज़ी सामग्री'),('Balanced meals','संतुलित भोजन'),('Mindful choices','सोच-समझकर चुनाव'),
+('Get started','शुरू करें'),('Create your nutrition profile to calculate a personalized daily calorie estimate.','अपनी दैनिक कैलोरी का अनुमान पाने के लिए पोषण प्रोफ़ाइल बनाएँ।'),
+('Create my profile','मेरी प्रोफ़ाइल बनाएँ'),('Please enter your name.','कृपया अपना नाम लिखें।'),
+('Daily calorie target','दैनिक कैलोरी लक्ष्य'),('Estimated from your profile','आपकी प्रोफ़ाइल से अनुमानित'),('Calories logged today','आज दर्ज की गई कैलोरी'),('From meals you have saved','आपके सेव किए गए भोजन से'),
+('Protein logged today','आज दर्ज प्रोटीन'),('Across today’s saved meals','आज के सेव किए गए भोजन में'),
+('Your nutrition at a glance','एक नज़र में आपका पोषण'),('Only meals saved in NutriVision are included in these totals.','इन आँकड़ों में केवल NutriVision में सेव किए गए भोजन शामिल हैं।'),
+('Daily calorie progress','दैनिक कैलोरी प्रगति'),('of daily target','दैनिक लक्ष्य का'),('kcal remaining','kcal शेष'),('kcal consumed','kcal खाई गई'),('of target','लक्ष्य का'),
+('Your profile','आपकी प्रोफ़ाइल'),('<span>Category</span>','<span>श्रेणी</span>'),('<span>Activity</span>','<span>गतिविधि</span>'),
+('Underweight','कम वज़न'),('Normal weight','सामान्य वज़न'),('Normal','सामान्य'),('Overweight','अधिक वज़न'),('Obese','मोटापा'),
+('Make your next move','अगला कदम उठाएँ'),('Analyze a meal','भोजन का विश्लेषण करें'),('Upload a food photo and estimate its nutrition.','खाने की फ़ोटो अपलोड करें और उसका पोषण जानें।'),
+('Go to food analysis','भोजन विश्लेषण पर जाएँ'),('Explore your dashboard','अपना डैशबोर्ड देखें'),('Understand your logged meals and nutrition trends.','अपने दर्ज किए भोजन और पोषण के रुझान समझें।'),('Open nutrition dashboard','पोषण डैशबोर्ड खोलें'),
+('FOOD RECOGNITION','भोजन पहचान'),('Analyze your food','अपने भोजन का विश्लेषण करें'),('Upload a photo, confirm the detected dish and explore its estimated nutrition.','फ़ोटो अपलोड करें, पहचानी गई डिश की पुष्टि करें और उसका अनुमानित पोषण देखें।'),
+('01 · Upload your meal','01 · अपना भोजन अपलोड करें'),('Use a clear image with one main dish for the most reliable prediction.','सबसे भरोसेमंद नतीजे के लिए एक मुख्य डिश वाली साफ़ फ़ोटो लें।'),
+('Uploaded food image','अपलोड की गई फ़ोटो'),('Ready for analysis?','विश्लेषण के लिए तैयार?'),('NutriVision uses your trained EfficientNet-B0 model to rank the most likely food classes.','NutriVision आपके ट्रेन किए गए EfficientNet-B0 मॉडल से सबसे संभावित भोजन श्रेणियाँ चुनता है।'),
+('Analyze food image','फ़ोटो का विश्लेषण करें'),('EfficientNet-B0 is analyzing your image…','EfficientNet-B0 आपकी फ़ोटो का विश्लेषण कर रहा है…'),
+('02 · Recognition result','02 · पहचान का नतीजा'),('Detected food','पहचाना गया भोजन'),('Top model prediction','मॉडल का शीर्ष अनुमान'),('Model prediction score','मॉडल का अनुमान स्कोर'),
+('Recognition model','पहचान मॉडल'),('Trained image classifier','ट्रेन किया हुआ इमेज क्लासिफ़ायर'),('View top 5 predictions','शीर्ष 5 अनुमान देखें'),
+('Cooking & preparation','पकाना और तैयारी'),('A cooking guide for the food recognised by NutriVision.','NutriVision द्वारा पहचाने गए भोजन की पकाने की गाइड।'),
+('No guide entry was found for','इसके लिए कोई गाइड नहीं मिली:'),('Check that recipe_guides.json is saved at:','जाँचें कि recipe_guides.json यहाँ सेव है:'),('Loaded cooking guides:','लोड की गई गाइड:'),
+(' — recipe & preparation details',' — रेसिपी और तैयारी का विवरण'),
+('Source: 6000+ Indian Food Recipes Dataset, Mendeley Data (CC BY 4.0). The recipe title may describe a regional or preparation variation.','स्रोत: 6000+ Indian Food Recipes Dataset, Mendeley Data (CC BY 4.0)। रेसिपी का शीर्षक किसी क्षेत्रीय या अलग तरीके का हो सकता है।'),
+('Source: NutriVision curated guide. Ingredient quantities and timings are practical estimates.','स्रोत: NutriVision की तैयार की हुई गाइड। सामग्री की मात्रा और समय व्यावहारिक अनुमान हैं।'),
+('**Ingredients & quantities**','**सामग्री और मात्रा**'),('**Preparation steps**','**बनाने की विधि**'),('Dataset recipe:','डेटासेट रेसिपी:'),('Dataset source:','डेटासेट स्रोत:'),
+('03 · Portion and nutrition','03 · मात्रा और पोषण'),('Enter the approximate edible portion you plan to eat.','आप जितना खाने वाले हैं उसकी अनुमानित मात्रा लिखें।'),('Portion size (grams)','मात्रा (ग्राम में)'),
+('Calculate nutrition','पोषण निकालें'),('Calculating nutrition…','पोषण निकाला जा रहा है…'),('Estimated protein','अनुमानित प्रोटीन'),('Estimated carbohydrates','अनुमानित कार्बोहाइड्रेट'),('Estimated total fat','अनुमानित कुल वसा'),
+('Where the energy comes from','ऊर्जा कहाँ से आती है'),('Calorie share by macronutrient','मैक्रोन्यूट्रिएंट के हिसाब से कैलोरी हिस्सा'),
+('Calculation source:','गणना का स्रोत:'),('Prototype recipe + IFCT 2017','प्रोटोटाइप रेसिपी + IFCT 2017'),('IFCT exact match','IFCT सटीक मिलान'),('IFCT name match','IFCT नाम मिलान'),('IFCT alias match','IFCT वैकल्पिक नाम मिलान'),('IFCT fuzzy match','IFCT अनुमानित मिलान'),('Class fallback estimate','श्रेणी-आधारित अनुमान'),
+('Save this meal','यह भोजन सेव करें'),('Meal saved to your history.','भोजन आपकी हिस्ट्री में सेव हो गया।'),('saved to your meal history','आपकी भोजन हिस्ट्री में सेव हुआ'),
+('Nutrition values are estimates. The app prioritizes prototype recipe + IFCT 2017, then IFCT matching, then a clearly labeled class-level fallback estimate.','पोषण मान अनुमान हैं। ऐप पहले प्रोटोटाइप रेसिपी + IFCT 2017, फिर IFCT मिलान, और अंत में साफ़ लेबल वाला श्रेणी-स्तर का अनुमान इस्तेमाल करता है।'),
+('YOUR PROGRESS','आपकी प्रगति'),('Nutrition dashboard','पोषण डैशबोर्ड'),('A clear view of what you have logged, with each number tied to a selected time period.','आपने जो दर्ज किया उसकी साफ़ तस्वीर, हर संख्या चुनी हुई अवधि के साथ।'),
+('No meals logged yet','अभी तक कोई भोजन दर्ज नहीं'),('Analyze a food and choose “Save this meal”. Your dashboard will build from those saved records.','किसी भोजन का विश्लेषण करें और “यह भोजन सेव करें” चुनें। आपका डैशबोर्ड उन्हीं रिकॉर्ड से बनेगा।'),
+('Meals logged','दर्ज भोजन'),('Calories consumed','खाई गई कैलोरी'),('Sum of saved meals','सेव किए गए भोजन का योग'),('Protein consumed','लिया गया प्रोटीन'),('Carbohydrates consumed','लिए गए कार्बोहाइड्रेट'),
+('Compared with your estimated daily calorie target.','आपके अनुमानित दैनिक कैलोरी लक्ष्य से तुलना।'),('Macronutrient breakdown','मैक्रोन्यूट्रिएंट का विवरण'),
+('Total grams from meals saved during the selected period. These are intake totals, not recommended targets.','चुनी गई अवधि में सेव किए गए भोजन से कुल ग्राम। ये खाई गई मात्रा के योग हैं, सुझाए गए लक्ष्य नहीं।'),
+('No meals were saved during this period.','इस अवधि में कोई भोजन सेव नहीं हुआ।'),
+('Important: NutriVision counts only meals that you analyze and save. It does not automatically know about food eaten but not logged.','ज़रूरी: NutriVision केवल वही भोजन गिनता है जिसका आप विश्लेषण करके सेव करते हैं। जो खाना दर्ज नहीं किया गया उसकी जानकारी इसे अपने आप नहीं होती।'),
+('YOUR FOOD JOURNAL','आपकी भोजन डायरी'),('Meal history','भोजन इतिहास'),('Review the meals you have analyzed and saved in NutriVision.','NutriVision में आपके विश्लेषण और सेव किए गए भोजन देखें।'),
+('No saved meals yet. Visit Analyze Food to get started.','अभी कोई सेव किया हुआ भोजन नहीं है। शुरू करने के लिए “भोजन विश्लेषण” पर जाएँ।'),('Search saved meals','सेव किए भोजन खोजें'),('Type a food name…','भोजन का नाम लिखें…'),
+('Manage meal history','इतिहास प्रबंधित करें'),('This permanently clears all saved meal records from the local NutriVision database.','यह लोकल NutriVision डेटाबेस से सभी सेव रिकॉर्ड हमेशा के लिए हटा देगा।'),('Clear entire meal history','पूरा भोजन इतिहास हटाएँ'),
+('YOUR NUTRITION ASSISTANT','आपका पोषण सहायक'),('Ask NutriVision AI','NutriVision AI से पूछें'),('Get explanations about meals, calories, macronutrients and general nutrition.','भोजन, कैलोरी, मैक्रोन्यूट्रिएंट और सामान्य पोषण के बारे में जानकारी पाएँ।'),
+('Gemini API is not configured in this Streamlit process.','इस Streamlit प्रोसेस में Gemini API सेट नहीं है।'),('Set GEMINI_API_KEY, then restart Streamlit from the same terminal.','GEMINI_API_KEY सेट करें, फिर उसी टर्मिनल से Streamlit दोबारा चलाएँ।'),
+('Current NutriVision context','मौजूदा NutriVision संदर्भ'),('Ask about your meal, calories, macros or healthier alternatives…','अपने भोजन, कैलोरी, मैक्रो या सेहतमंद विकल्पों के बारे में पूछें…'),
+('Gemini API quota/rate limit reached. Food recognition and nutrition still work without Gemini.','Gemini API की कोटा/रेट सीमा पूरी हो गई। Gemini के बिना भी भोजन पहचान और पोषण काम करते हैं।'),
+('Gemini is temporarily unavailable.','Gemini अभी कुछ समय के लिए उपलब्ध नहीं है।'),('Clear AI conversation','AI बातचीत साफ़ करें'),('Gemini configuration/request failed.','Gemini कॉन्फ़िगरेशन/रिक्वेस्ट विफल रही।'),
+('PROJECT INFORMATION','प्रोजेक्ट की जानकारी'),('About NutriVision','NutriVision के बारे में'),('An AI-powered Indian food recognition and nutrition estimation system.','AI आधारित भारतीय भोजन पहचान और पोषण अनुमान प्रणाली।'),
+('Food classes','भोजन श्रेणियाँ'),('EfficientNet-B0 classifier','EfficientNet-B0 क्लासिफ़ायर'),('IFCT records','IFCT रिकॉर्ड'),('Indian Food Composition Tables','भारतीय खाद्य संरचना तालिकाएँ'),('Guides mapped to model classes','मॉडल श्रेणियों से जुड़ी गाइड'),
+('System architecture','सिस्टम आर्किटेक्चर'),('Technology stack','टेक्नोलॉजी स्टैक'),('AI responsibilities','AI की ज़िम्मेदारियाँ'),
+('EfficientNet-B0 performs food image classification. IFCT 2017 supports ingredient-level nutrition calculations. Gemini is used only as the conversational assistant and does not perform food recognition.','EfficientNet-B0 भोजन की फ़ोटो पहचानता है। IFCT 2017 सामग्री के स्तर पर पोषण की गणना में मदद करता है। Gemini केवल बातचीत वाले सहायक के रूप में इस्तेमाल होता है और भोजन की पहचान नहीं करता।'),
+('Nutrition values are estimates for the selected portion and are not medical advice.','पोषण मान चुनी गई मात्रा के अनुमान हैं और चिकित्सीय सलाह नहीं हैं।'),
+('NutriVision could not load.','NutriVision लोड नहीं हो सका।'),
+]
+HI_REGEX=[
+(r'^For (\d+) g portion$', r'\1 g की मात्रा के लिए'),
+(r'^In (today|last 7 days|last 30 days)$', lambda m:'अवधि: '+_PER[m.group(1)]),
+(r'^Total in (today|last 7 days|last 30 days)$', lambda m:'कुल · '+_PER[m.group(1)]),
+(r'Welcome back, <b>(.*?)</b>', r'वापसी पर स्वागत है, <b>\1</b>'),
+(r'Showing saved meals from <b>(.*?)</b> to <b>(.*?)</b>\. All totals below use this period\.', r'<b>\1</b> से <b>\2</b> तक के सेव किए गए भोजन दिखाए जा रहे हैं। नीचे के सभी योग इसी अवधि के हैं।'),
+(r'This portion represents approximately \*\*(.*?)%\*\* of your estimated daily calorie requirement\.', r'यह मात्रा आपकी अनुमानित दैनिक कैलोरी ज़रूरत का लगभग **\1%** है।'),
+(r'^(\d+) saved meal record\(s\) shown\.$', r'\1 सेव रिकॉर्ड दिखाए गए।'),
+(r'^(\d+|—) min$', r'\1 मिनट'),
+]
+_PH=sorted(HI_PHRASES,key=lambda p:-len(p[0]))
+def tr(x):
+    if not isinstance(x,str) or not is_hi(): return x
+    if x.lstrip().startswith('<style'): return x
+    if x in HI_EXACT: return HI_EXACT[x]
+    for p,r in HI_REGEX: x=_re.sub(p,r,x)
+    for en,hi in _PH:
+        if en in x: x=x.replace(en,hi)
+    return x
+HI_FOOD={'aloo gobi':'आलू गोभी','aloo methi':'आलू मेथी','aloo mutter':'आलू मटर','aloo paratha':'आलू पराठा','amritsari kulcha':'अमृतसरी कुलचा','anda curry':'अंडा करी','balushahi':'बालूशाही','banana chips':'केले के चिप्स','besan laddu':'बेसन लड्डू','bhindi masala':'भिंडी मसाला','biryani':'बिरयानी','boondi laddu':'बूंदी लड्डू','chaas':'छाछ','chana masala':'चना मसाला','chapati':'चपाती','chicken pizza':'चिकन पिज़्ज़ा','chicken wings':'चिकन विंग्स','chikki':'चिक्की','chivda':'चिवड़ा','chole bhature':'छोले भटूरे','dabeli':'दाबेली','dal khichdi':'दाल खिचड़ी','dhokla':'ढोकला','falooda':'फालूदा','fish curry':'फिश करी','gajar ka halwa':'गाजर का हलवा','garlic bread':'गार्लिक ब्रेड','garlic naan':'गार्लिक नान','ghevar':'घेवर','grilled sandwich':'ग्रिल्ड सैंडविच','gujhia':'गुजिया','gulab jamun':'गुलाब जामुन','hara bhara kabab':'हरा भरा कबाब','idiyappam':'इडियप्पम','idli':'इडली','jalebi':'जलेबी','kaju katli':'काजू कतली','khakhra':'खाखरा','kheer':'खीर','kulfi':'कुल्फी','margherita pizza':'मार्गेरिटा पिज़्ज़ा','masala dosa':'मसाला डोसा','masala papad':'मसाला पापड़','medu vada':'मेदु वड़ा','misal pav':'मिसल पाव','modak':'मोदक','moong dal halwa':'मूंग दाल हलवा','murukku':'मुरुक्कु','mysore pak':'मैसूर पाक','navratan korma':'नवरत्न कोरमा','neer dosa':'नीर डोसा','onion pakoda':'प्याज़ पकोड़ा','palak paneer':'पालक पनीर','paneer masala':'पनीर मसाला','paneer pizza':'पनीर पिज़्ज़ा','pani puri':'पानी पूरी','paniyaram':'पनियारम','papdi chaat':'पापड़ी चाट','patrode':'पतरोडे','pav bhaji':'पाव भाजी','pepperoni pizza':'पेपरोनी पिज़्ज़ा','phirni':'फिरनी','poha':'पोहा','pongal':'पोंगल','puri bhaji':'पूरी भाजी','rajma chawal':'राजमा चावल','rasgulla':'रसगुल्ला','rava dosa':'रवा डोसा','sabudana khichdi':'साबूदाना खिचड़ी','sabudana vada':'साबूदाना वड़ा','samosa':'समोसा','seekh kebab':'सीख कबाब','set dosa':'सेट डोसा','sev puri':'सेव पूरी','solkadhi':'सोलकढ़ी','steamed momo':'स्टीम्ड मोमो','thali':'थाली','thukpa':'थुकपा','uttapam':'उत्तपम','vada pav':'वड़ा पाव'}
+def fname(food):
+    k=' '.join(str(food).lower().replace('_',' ').replace('-',' ').split())
+    return HI_FOOD.get(k,str(food).title()) if is_hi() else str(food).title()
+def nav_label(o):
+    ic,_,nm=o.partition('  ');return f'{ic}  {tr(nm)}'
+# Wrap Streamlit text functions once (from saved originals) so every label/caption/message passes through tr().
+_ORIG=getattr(st,'_nv_orig',None)
+if _ORIG is None:
+    _ORIG={n:getattr(st,n) for n in ('markdown','caption','info','warning','error','success','subheader','button','form_submit_button','text_input','number_input','selectbox','expander','metric','toast','spinner','chat_input','radio')}
+    st._nv_orig=_ORIG
+def _tw(fn,second=False,kws=()):
+    def w(*a,**k):
+        a=list(a)
+        if a and isinstance(a[0],str):a[0]=tr(a[0])
+        if second and len(a)>1 and isinstance(a[1],str):a[1]=tr(a[1])
+        for kk in kws:
+            if isinstance(k.get(kk),str):k[kk]=tr(k[kk])
+        return fn(*a,**k)
+    return w
+for _n,_f in _ORIG.items():
+    setattr(st,_n,_tw(_f,second=(_n=='metric'),kws=('placeholder',) if _n in ('text_input','chat_input') else ()))
+if is_hi():
+    st.markdown('<style>.page-title,.hero-heading,.section-heading,.brand-name{letter-spacing:0!important;line-height:1.3!important}.metric-value{line-height:1.25}</style>',unsafe_allow_html=True)
+
 initialize_database()
 for k,v in {'profile_saved':False,'profile':{},'predictions':None,'predicted_food':None,'confidence':None,'nutrition':None,'nutrition_source':None,'uploaded_key':None,'gemini_previous_id':None,'gemini_messages':[]}.items():
     if k not in st.session_state: st.session_state[k]=v
@@ -303,9 +419,11 @@ def daily():
 # ---------- UI helpers ----------
 ACCENTS=['mango','coral','turq','purple']
 def wave(text):
-    # Wraps each letter in a span so the title can ripple like a wave (words stay unbroken).
+    # English: every letter ripples. Hindi: every word ripples (splitting Devanagari letters would break the script).
     i=0;words=[]
     for w in str(text).split(' '):
+        if is_hi():
+            words.append(f'<span class="wv" style="--i:{i}">{w}</span>');i+=1;continue
         chars=''
         for ch in w:
             chars+=f'<span class="wv" style="--i:{i}">{ch}</span>';i+=1
@@ -313,27 +431,29 @@ def wave(text):
     return ' '.join(words)
 
 def page_header(kicker, title, subtitle):
+    kicker,title,subtitle=tr(kicker),tr(title),tr(subtitle)
     st.markdown(f'<div class="page-kicker">{kicker}</div><div class="page-title" aria-label="{title}"><span aria-hidden="true">{wave(title)}</span></div><div class="page-subtitle">{subtitle}</div>', unsafe_allow_html=True)
 
 def metric_card(label, value, note, icon, accent=None):
+    label,note=tr(label),tr(note)
     accent=accent or ACCENTS[sum(ord(ch) for ch in str(label))%4]
     st.markdown(f'<div class="metric-card ac-{accent}"><div class="metric-top"><span>{label}</span><span class="metric-icon">{icon}</span></div><div class="metric-value">{value}</div><div class="metric-note">{note}</div></div>', unsafe_allow_html=True)
 
 def macro_split(protein,carbs,fat,title='Where the energy comes from'):
     # Share of calories from each macronutrient, using the same 4/4/9 kcal-per-gram factors as calc_nutrition.
-    kp,kc,kf=4*protein,4*carbs,9*fat;tot=kp+kc+kf
+    kp,kc,kf=4*protein,4*carbs,9*fat;tot=kp+kc+kf;title=tr(title)
     if tot<=0:return
     pp,pc,pf=kp/tot*100,kc/tot*100,kf/tot*100
-    st.markdown(f'<div class="panel" style="min-height:0"><div class="panel-title">{title}</div><div class="macro-bar"><i style="width:{pp:.1f}%;background:var(--coral)"></i><i style="width:{pc:.1f}%;background:var(--turq)"></i><i style="width:{pf:.1f}%;background:var(--purple)"></i></div><div class="macro-legend"><span><em style="background:var(--coral)"></em>Protein <b>{pp:.0f}%</b></span><span><em style="background:var(--turq)"></em>Carbohydrates <b>{pc:.0f}%</b></span><span><em style="background:var(--purple)"></em>Fat <b>{pf:.0f}%</b></span></div></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="panel" style="min-height:0"><div class="panel-title">{title}</div><div class="macro-bar"><i style="width:{pp:.1f}%;background:var(--coral)"></i><i style="width:{pc:.1f}%;background:var(--turq)"></i><i style="width:{pf:.1f}%;background:var(--purple)"></i></div><div class="macro-legend"><span><em style="background:var(--coral)"></em>{tr("Protein")} <b>{pp:.0f}%</b></span><span><em style="background:var(--turq)"></em>{tr("Carbohydrates")} <b>{pc:.0f}%</b></span><span><em style="background:var(--purple)"></em>{tr("Fat")} <b>{pf:.0f}%</b></span></div></div>',unsafe_allow_html=True)
 
 def show_cooking_guide(food):
     guide=recipe_guides.get(norm(food))
     st.markdown('<div class="section-heading">Cooking & preparation</div><div class="section-help">A cooking guide for the food recognised by NutriVision.</div>',unsafe_allow_html=True)
     if not guide:
-        st.warning(f'No guide entry was found for {food.title()}. Check that recipe_guides.json is saved at: {GUIDES}')
+        st.warning(f"{tr('No guide entry was found for')} {fname(food)}. {tr('Check that recipe_guides.json is saved at:')} {GUIDES}")
         st.caption(f'Loaded cooking guides: {len(recipe_guides)} / 80')
         return
-    with st.expander(f"🍳  {guide.get('recipe_name',food.title())} — recipe & preparation details",expanded=True):
+    with st.expander(f"🍳  {fname(food) if is_hi() else guide.get('recipe_name',food.title())} — recipe & preparation details",expanded=True):
         if guide.get('source_type')=='dataset':
             st.caption('Source: 6000+ Indian Food Recipes Dataset, Mendeley Data (CC BY 4.0). The recipe title may describe a regional or preparation variation.')
         else:
@@ -376,9 +496,10 @@ if 'navigation' not in st.session_state:
     st.session_state['navigation']=nav_options[0]
 
 with st.sidebar:
+    st.radio('Language / भाषा',['English','हिन्दी'],key='lang',horizontal=True)
     st.markdown('<div class="brand"><div class="brand-mark">✦</div><div class="brand-name">NutriVision</div><div class="brand-caption">NUTRITION, MADE CLEAR</div></div>', unsafe_allow_html=True)
     st.markdown('<div class="nav-label">WORKSPACE</div>', unsafe_allow_html=True)
-    page=st.radio('Navigation',nav_options,key='navigation',label_visibility='collapsed')
+    page=st.radio('Navigation',nav_options,key='navigation',label_visibility='collapsed',format_func=nav_label)
     st.markdown('<div class="sidebar-note"><div class="leaf">❧</div><b>Healthy choices.<br>Happier you.</b><p>Understand what is on your plate.</p></div>',unsafe_allow_html=True)
     if st.session_state.profile_saved:
         st.markdown(f"<div class='profile-mini'><b>{st.session_state.profile['name']}</b><br><span>Daily target · {daily():,.0f} kcal</span></div>",unsafe_allow_html=True)
@@ -440,7 +561,7 @@ if page=='Overview':
             with a:
                 name=st.text_input('Name');age=st.number_input('Age',1,100,22);weight=st.number_input('Weight (kg)',20.,250.,70.,.1)
             with b:
-                gender=st.selectbox('Gender',['Female','Male']);height=st.number_input('Height (cm)',100.,230.,165.,.1);activity=st.selectbox('Activity level',['Sedentary','Light','Moderate','Active','Very active'])
+                gender=st.selectbox('Gender',['Female','Male'],format_func=tr);height=st.number_input('Height (cm)',100.,230.,165.,.1);activity=st.selectbox('Activity level',['Sedentary','Light','Moderate','Active','Very active'],format_func=tr)
             if st.form_submit_button('Create my profile',type='primary',use_container_width=True):
                 if not name.strip():st.error('Please enter your name.')
                 else:st.session_state.profile={'name':name.strip(),'age':int(age),'weight':float(weight),'height':float(height),'gender':gender,'activity':activity};st.session_state.profile_saved=True;st.rerun()
@@ -457,7 +578,7 @@ if page=='Overview':
             pct=min(today_cal/target*100,100) if target else 0
             st.markdown(f"<div class='panel'><div class='panel-title'>Daily calorie progress</div><div class='big-number'>{pct:.0f}% <span>of daily target</span></div><div class='progress-track'><div class='progress-fill' style='width:{pct:.1f}%'></div></div><div class='muted-line'>{max(target-today_cal,0):,.0f} kcal remaining · {today_cal:,.0f} kcal consumed</div></div>",unsafe_allow_html=True)
         with right:
-            st.markdown(f"<div class='panel'><div class='panel-title'>Your profile</div><div class='profile-facts'><div><span>BMI</span><b>{bmi:.1f}</b></div><div><span>Category</span><b>{get_bmi_category(bmi)}</b></div><div><span>Activity</span><b>{p['activity']}</b></div></div></div>",unsafe_allow_html=True)
+            st.markdown(f"<div class='panel'><div class='panel-title'>Your profile</div><div class='profile-facts'><div><span>BMI</span><b>{bmi:.1f}</b></div><div><span>Category</span><b>{tr(get_bmi_category(bmi))}</b></div><div><span>Activity</span><b>{tr(p['activity'])}</b></div></div></div>",unsafe_allow_html=True)
     st.markdown('<div class="section-heading">Make your next move</div>',unsafe_allow_html=True)
     a,b=st.columns(2)
     with a:
@@ -476,7 +597,7 @@ elif page=='Analyze Food':
         if key!=st.session_state.uploaded_key:
             st.session_state.uploaded_key=key;st.session_state.predictions=None;st.session_state.predicted_food=None;st.session_state.confidence=None;st.session_state.nutrition=None;st.session_state.nutrition_source=None
         img=Image.open(up).convert('RGB');a,b=st.columns([1,1.2])
-        with a:st.image(img,caption='Uploaded food image',use_container_width=True)
+        with a:st.image(img,caption=tr('Uploaded food image'),use_container_width=True)
         with b:
             st.markdown('<div class="panel ac-purple"><div class="panel-title">Ready for analysis?</div><p class="section-help">NutriVision uses your trained EfficientNet-B0 model to rank the most likely food classes.</p></div>',unsafe_allow_html=True)
             if st.button('Analyze food image',type='primary',use_container_width=True):
@@ -486,12 +607,12 @@ elif page=='Analyze Food':
         food=st.session_state.predicted_food;conf=st.session_state.confidence
         st.markdown('<div class="section-heading">02 · Recognition result</div>',unsafe_allow_html=True)
         a,b,c=st.columns(3)
-        with a:metric_card('Detected food',food.title(),'Top model prediction','⌖','mango')
+        with a:metric_card('Detected food',fname(food),'Top model prediction','⌖','mango')
         with b:metric_card('Confidence',f'{conf:.1f}%','Model prediction score','◉','coral')
         with c:metric_card('Recognition model','EfficientNet-B0','Trained image classifier','✧','purple')
         with st.expander('View top 5 predictions'):
             for x in st.session_state.predictions:
-                st.write(f"**{x['food'].title()}** · {x['confidence']:.2f}%");st.progress(min(int(x['confidence']),100))
+                st.write(f"**{fname(x['food'])}** · {x['confidence']:.2f}%");st.progress(min(int(x['confidence']),100))
         show_cooking_guide(food)
         st.markdown('<div class="section-heading">03 · Portion and nutrition</div><div class="section-help">Enter the approximate edible portion you plan to eat.</div>',unsafe_allow_html=True)
         with st.form('nutrition_form'):
@@ -514,7 +635,7 @@ elif page=='Analyze Food':
                 st.info(f"This portion represents approximately **{pct:.1f}%** of your estimated daily calorie requirement.")
             if st.button('Save this meal',type='primary'):
                 pct=calculate_meal_percentage(n['calories'],daily()) if st.session_state.profile_saved else 0
-                save_meal(food,conf,n['portion'],n['calories'],n['protein'],n['carbs'],n['fat'],pct);st.success('Meal saved to your history.');st.toast(f'{food.title()} saved to your meal history',icon='✅')
+                save_meal(food,conf,n['portion'],n['calories'],n['protein'],n['carbs'],n['fat'],pct);st.success('Meal saved to your history.');st.toast(f"{fname(food)} {tr('saved to your meal history')}",icon='✅')
             st.caption('Nutrition values are estimates. The app prioritizes prototype recipe + IFCT 2017, then IFCT matching, then a clearly labeled class-level fallback estimate.')
             # Cooking & preparation is rendered above from recipe_guides.json for every recognised food.
 
@@ -524,7 +645,7 @@ elif page=='Nutrition Dashboard':
     if h.empty:
         st.markdown('<div class="empty-state"><div class="empty-icon">◌</div><b>No meals logged yet</b><p>Analyze a food and choose “Save this meal”. Your dashboard will build from those saved records.</p></div>',unsafe_allow_html=True)
     else:
-        period=st.radio('Reporting period',['Today','Last 7 days','Last 30 days'],index=0,horizontal=True,key='dashboard_period')
+        period=st.radio('Reporting period',['Today','Last 7 days','Last 30 days'],index=0,horizontal=True,key='dashboard_period',format_func=tr)
         now=pd.Timestamp.now();start=now.normalize() if period=='Today' else (now.normalize()-pd.Timedelta(days=6 if period=='Last 7 days' else 29))
         filtered=h[h.created_at.notna() & (h.created_at>=start) & (h.created_at<=now)]
         calories=float(filtered.calories.sum());protein=float(filtered.protein.sum());carbs=float(filtered.carbs.sum());fat=float(filtered.fat.sum());meals=len(filtered)
@@ -557,7 +678,8 @@ elif page=='Meal History':
         display=h.sort_values('created_at',ascending=False).copy()
         display['created_at']=display.created_at.dt.strftime('%d %b %Y, %I:%M %p')
         display=display.rename(columns={'food':'Food','confidence':'Confidence (%)','portion':'Portion (g)','calories':'Calories (kcal)','protein':'Protein (g)','carbs':'Carbs (g)','fat':'Fat (g)','meal_pct':'Daily target (%)','created_at':'Saved at'})
-        st.dataframe(display[['Food','Confidence (%)','Portion (g)','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Daily target (%)','Saved at']],use_container_width=True,hide_index=True)
+        _d=display[['Food','Confidence (%)','Portion (g)','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Daily target (%)','Saved at']].copy();_d['Food']=_d['Food'].map(fname);_d.columns=[tr(c) for c in _d.columns]
+        st.dataframe(_d,use_container_width=True,hide_index=True)
         st.caption(f'{len(display)} saved meal record(s) shown.')
         with st.expander('Manage meal history'):
             st.warning('This permanently clears all saved meal records from the local NutriVision database.')
@@ -586,7 +708,7 @@ elif page=='NutriVision AI':
                 with st.chat_message(role):st.write(msg)
             q=st.chat_input('Ask about your meal, calories, macros or healthier alternatives…')
             if q and q.strip():
-                prompt=('You are NutriVision AI, a nutrition education assistant inside an Indian food recognition app. Use supplied context as primary factual context. Do not invent nutrition values. If unavailable, say so. Do not diagnose or prescribe treatment. Keep answers concise.\n\nCURRENT CONTEXT:\n'+context+'\n\nUser question: '+q)
+                prompt=('You are NutriVision AI, a nutrition education assistant inside an Indian food recognition app. Use supplied context as primary factual context. Do not invent nutrition values. If unavailable, say so. Do not diagnose or prescribe treatment. Keep answers concise.\n\nCURRENT CONTEXT:\n'+context+'\n\nUser question: '+q+('\n\nReply in simple Hindi written in Devanagari script.' if is_hi() else ''))
                 answer=None;last=None
                 for gm in ['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash']:
                     for attempt in range(2):
@@ -623,5 +745,5 @@ else:
     st.markdown('<div class="section-heading">Technology stack</div>',unsafe_allow_html=True)
     st.write('Python · Streamlit · PyTorch · Torchvision · EfficientNet-B0 · Pandas · SQLite · IFCT 2017 · Gemini API')
     st.markdown('<div class="section-heading">AI responsibilities</div>',unsafe_allow_html=True)
-    st.write('EfficientNet-B0 performs food image classification. IFCT 2017 supports ingredient-level nutrition calculations. Gemini is used only as the conversational assistant and does not perform food recognition.')
+    st.write(tr('EfficientNet-B0 performs food image classification. IFCT 2017 supports ingredient-level nutrition calculations. Gemini is used only as the conversational assistant and does not perform food recognition.'))
     st.caption('Nutrition values are estimates for the selected portion and are not medical advice.')
