@@ -1,5 +1,5 @@
 # NutriVision AI - 80 class Streamlit app
-import os, json, time, difflib
+import os, json, time, difflib, base64
 import pandas as pd
 import streamlit as st
 import torch
@@ -13,235 +13,185 @@ st.set_page_config(page_title='NutriVision AI',page_icon='🥗',layout='wide')
 BASE=os.getenv('NUTRIVISION_BASE', os.path.dirname(os.path.abspath(__file__)))
 MODEL=os.path.join(BASE,'model','best_model_80.pth'); MAP=os.path.join(BASE,'model','class_mapping_80.json')
 IFCT=os.path.join(BASE,'data','index.csv'); RECIPES=os.path.join(BASE,'data','recipe_database.json'); GUIDES=os.path.join(BASE,'recipe_guides.json')
+
+# ---------- Single consolidated dark theme (replaces all previous light-theme blocks) ----------
 st.markdown('''<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
-:root{--cream:#f7f5ed;--paper:#fffdf8;--sage:#718866;--sage-dark:#536b4b;--sage-pale:#e9eee2;--ink:#263126;--muted:#788075;--line:#e7e5d9;}
-.stApp{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}.block-container{max-width:1420px;padding-top:2.2rem;padding-bottom:3rem}
-[data-testid="stSidebar"]{background:#f1f0e7;border-right:1px solid var(--line)}[data-testid="stSidebar"] .block-container{padding:1.5rem 1rem}
-.brand{text-align:center;padding:12px 4px 30px}.brand-mark{font-size:30px;color:var(--sage)}.brand-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#30452f}.brand-caption{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:4px}.nav-label{font-size:10px;letter-spacing:1.8px;color:#92978b;font-weight:700;margin:0 0 10px 12px}
-[data-testid="stRadio"] label{font-weight:600!important;color:#465044!important}[data-testid="stRadio"]>div{gap:7px}[data-testid="stRadio"] label[data-checked="true"]{background:#dfe8d7;border-radius:12px}
-.sidebar-note{margin-top:70px;background:#e8ebdc;border-radius:18px;padding:22px 14px;text-align:center;color:#4c6246}.sidebar-note .leaf{font-size:27px}.sidebar-note p{font-size:12px;color:#77816e;margin-bottom:0}.profile-mini{border-top:1px solid var(--line);margin-top:22px;padding:16px 8px;font-size:13px}.profile-mini span{color:var(--muted);font-size:11px}
-.page-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--sage);margin-bottom:8px}.page-title{font-family:'Playfair Display',serif;font-size:36px;line-height:1.15;font-weight:700;color:#263526}.page-subtitle{color:var(--muted);font-size:14px;margin:8px 0 25px}.hero-banner{min-height:245px;border-radius:23px;padding:34px 38px;background:linear-gradient(100deg,#e4e8d7 0%,#e9eadb 48%,#d5ddc9 100%);display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin-bottom:25px}.hero-copy{max-width:600px}.hero-eyebrow{font-size:10px;letter-spacing:2px;color:var(--sage-dark);font-weight:700}.hero-heading{font-family:'Playfair Display',serif;font-size:36px;line-height:1.13;color:#253624;margin:12px 0}.hero-description{color:#596653;max-width:460px;font-size:14px}.hero-food{font-size:120px;filter:drop-shadow(0 14px 14px #75836b44);padding-right:5%}
-.section-heading{font-family:'Playfair Display',serif;font-size:23px;font-weight:700;color:#2c3c2b;margin:28px 0 4px}.section-help{color:var(--muted);font-size:12px;margin-bottom:14px}.welcome-line{font-size:15px;margin:18px 0;color:#53604f}.metric-card,.panel,.action-panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:19px 20px;min-height:125px;box-shadow:0 3px 14px #34452b08;margin-bottom:12px}.metric-top{display:flex;justify-content:space-between;align-items:center;color:#697466;font-size:12px;font-weight:600}.metric-icon{color:var(--sage);font-size:19px}.metric-value{font-size:25px;font-weight:700;color:#263526;margin:10px 0 3px}.metric-note{font-size:11px;color:#92988d}.panel{min-height:160px}.panel-title{font-size:14px;font-weight:700;color:#3c4c39;margin-bottom:16px}.big-number{font-size:29px;font-weight:700;color:#2b3d2a}.big-number span{font-size:13px;color:var(--muted);font-weight:500}.progress-track{height:11px;background:#e9e9df;border-radius:20px;margin:16px 0 10px;overflow:hidden}.progress-fill{height:100%;background:var(--sage);border-radius:20px}.muted-line{font-size:11px;color:var(--muted)}.profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.profile-facts span{display:block;font-size:11px;color:var(--muted)}.profile-facts b{font-size:14px;color:#344431}.action-panel{min-height:110px}.action-icon{color:var(--sage);font-size:24px}.action-panel p{font-size:12px;color:var(--muted);margin:5px 0 0}.period-note{padding:12px 15px;background:#edf0e6;border:1px solid #e0e6d8;border-radius:12px;font-size:12px;color:#65715e;margin:12px 0 18px}.empty-state{background:var(--paper);border:1px dashed #cdd5c5;border-radius:18px;text-align:center;padding:45px 20px;color:#687462}.empty-icon{font-size:35px;color:var(--sage)}.empty-state b{display:block;font-size:17px;color:#354633;margin:10px}.empty-state p{font-size:12px;max-width:470px;margin:auto}
-.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:var(--sage)!important;border:1px solid var(--sage)!important;color:white!important;border-radius:11px!important;font-weight:700!important}.stButton>button,.stFormSubmitButton>button{border-radius:11px!important;border-color:#d9dfd3!important;color:#42533f!important}.stTextInput input,.stNumberInput input,.stSelectbox div[data-baseweb="select"]{border-radius:10px!important;background:#fffdf8!important}.stProgress>div>div{background:var(--sage)!important}.stDataFrame{border:1px solid var(--line);border-radius:12px;overflow:hidden}.stTabs [data-baseweb="tab-list"]{gap:8px}.stTabs [data-baseweb="tab"]{background:#eeeee5;border-radius:9px 9px 0 0}
-@media(max-width:800px){.page-title{font-size:29px}.hero-banner{padding:25px}.hero-heading{font-size:29px}.hero-food{font-size:70px}}
-
-/* ---------- Consistent light theme overrides ---------- */
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"],
-[data-testid="stMainBlockContainer"], .stApp {
-  background: #f7f5ed !important;
-  color: #263126 !important;
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#171321;--surface:#211B30;--surface2:#2B2240;--line:#3a2f55;
+  --mango:#FFB84D;--coral:#FF7185;--turq:#54DBC8;--purple:#A98BFF;
+  --text:#FFF7EF;--muted:#B9AECB;--faint:#8c80a3;
+  --display:'Bricolage Grotesque',sans-serif;--body:'Figtree',sans-serif;
+  color-scheme:dark;
 }
-header[data-testid="stHeader"], [data-testid="stToolbar"] {
-  background: #f7f5ed !important;
-  color: #263126 !important;
-}
-[data-testid="stHeader"] * { color: #263126 !important; }
-[data-testid="stSidebar"], [data-testid="stSidebar"] > div {
-  background: #eeefe5 !important;
-  color: #263126 !important;
-}
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label,
-[data-testid="stSidebar"] span,
-[data-testid="stSidebar"] div,
-[data-testid="stSidebar"] small {
-  color: #344331 !important;
-}
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-  color: #344331 !important;
-  background: transparent !important;
-}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
-  background: #dfe8d7 !important;
-  border-radius: 10px !important;
-}
-[data-testid="stWidgetLabel"] p,
-.stTextInput label, .stNumberInput label, .stSelectbox label,
-.stFileUploader label, .stRadio label, .stCheckbox label,
-.stDateInput label, .stTextArea label {
-  color: #344331 !important;
-  font-weight: 600 !important;
-}
-.stTextInput input, .stNumberInput input, .stTextArea textarea,
-[data-baseweb="input"] input, [data-baseweb="textarea"] textarea {
-  background: #fffefa !important;
-  color: #263126 !important;
-  border: 1px solid #d9dfd3 !important;
-  border-radius: 10px !important;
-  -webkit-text-fill-color: #263126 !important;
-}
-[data-baseweb="select"] > div,
-[data-baseweb="select"] input,
-[data-baseweb="popover"], [data-baseweb="menu"],
-[data-baseweb="list"], [role="listbox"], [role="option"] {
-  background: #fffefa !important;
-  color: #263126 !important;
-}
-[data-baseweb="select"] *,
-[data-baseweb="popover"] *, [data-baseweb="menu"] *,
-[role="listbox"] *, [role="option"] * {
-  color: #263126 !important;
-}
-[data-baseweb="select"] svg { fill: #536b4b !important; }
-.stNumberInput button {
-  background: #edf0e6 !important;
-  color: #344331 !important;
-  border-color: #d9dfd3 !important;
-}
-.stFileUploader section, [data-testid="stFileUploaderDropzone"] {
-  background: #fffefa !important;
-  border: 1px dashed #aebba5 !important;
-  color: #344331 !important;
-}
-.stFileUploader section *, [data-testid="stFileUploaderDropzone"] * {
-  color: #344331 !important;
-}
-.stButton > button, .stFormSubmitButton > button {
-  background: #e8ede2 !important;
-  color: #344331 !important;
-  border: 1px solid #cbd6c3 !important;
-}
-.stButton > button[kind="primary"],
-.stFormSubmitButton > button[kind="primary"] {
-  background: #718866 !important;
-  color: #ffffff !important;
-  border: 1px solid #718866 !important;
-}
-.stButton > button:hover, .stFormSubmitButton > button:hover {
-  border-color: #536b4b !important;
-  color: #263126 !important;
-}
-.stButton > button[kind="primary"]:hover,
-.stFormSubmitButton > button[kind="primary"]:hover {
-  background: #536b4b !important;
-  color: #ffffff !important;
-}
-[data-testid="stAlert"] {
-  background: #eef2e9 !important;
-  color: #344331 !important;
-  border: 1px solid #dce5d5 !important;
-}
-[data-testid="stAlert"] p, [data-testid="stAlert"] span {
-  color: #344331 !important;
-}
-[data-testid="stDataFrame"], [data-testid="stTable"] {
-  background: #fffefa !important;
-  color: #263126 !important;
-}
-[data-testid="stDataFrame"] * { color: #263126 !important; }
-.stCaption, [data-testid="stCaptionContainer"] {
-  color: #687462 !important;
-}
-
-
-
-/* ---------- Chat, expander and remaining dark-widget contrast fixes ---------- */
-/* Streamlit chat page: force readable dark text on the warm light canvas. */
-[data-testid="stChatMessage"],
-[data-testid="stChatMessage"] > div,
-[data-testid="stChatMessageContent"],
-[data-testid="stChatMessageContent"] > div,
-[data-testid="stChatMessageContent"] p,
-[data-testid="stChatMessageContent"] li,
-[data-testid="stChatMessageContent"] span,
-[data-testid="stChatMessageContent"] strong,
-[data-testid="stChatMessageContent"] em {
-  color: #263126 !important;
-  -webkit-text-fill-color: #263126 !important;
-}
-[data-testid="stChatMessage"] {
-  background: #fffefa !important;
-  border: 1px solid #e3e7dc !important;
-  border-radius: 14px !important;
-  padding: 12px 14px !important;
-  margin: 10px 0 !important;
-}
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-  background: #e9eee2 !important;
-}
-[data-testid="stChatMessage"] pre,
-[data-testid="stChatMessage"] code {
-  background: #edf0e8 !important;
-  color: #263126 !important;
-}
-
-/* Fixed chat composer at the bottom: remove Streamlit's dark footer. */
-[data-testid="stBottom"],
-[data-testid="stBottom"] > div,
-[data-testid="stChatInput"],
-[data-testid="stChatInput"] > div,
-.stChatInputContainer,
-[data-testid="stChatInputContainer"] {
-  background: #f7f5ed !important;
-  color: #263126 !important;
-  border-color: #e1e4d9 !important;
-  box-shadow: none !important;
-}
-[data-testid="stChatInput"] textarea,
-[data-testid="stChatInput"] input,
-[data-testid="stChatInput"] textarea:focus {
-  background: #fffefa !important;
-  color: #263126 !important;
-  -webkit-text-fill-color: #263126 !important;
-  caret-color: #263126 !important;
-  border: 1px solid #d5ddce !important;
-  border-radius: 12px !important;
-}
-[data-testid="stChatInput"] textarea::placeholder,
-[data-testid="stChatInput"] input::placeholder {
-  color: #788075 !important;
-  -webkit-text-fill-color: #788075 !important;
-  opacity: 1 !important;
-}
-[data-testid="stChatInput"] button {
-  background: #718866 !important;
-  color: #ffffff !important;
-  border: 1px solid #718866 !important;
-}
-[data-testid="stChatInput"] button svg {
-  fill: #ffffff !important;
-  color: #ffffff !important;
-}
-
-/* Expander / disclosure bars (e.g. Current NutriVision context). */
-[data-testid="stExpander"],
-[data-testid="stExpander"] details,
-[data-testid="stExpander"] details > summary,
-[data-testid="stExpander"] details > div,
-[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-  background: #fffefa !important;
-  color: #263126 !important;
-  border-color: #e1e5da !important;
-}
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary p,
-[data-testid="stExpander"] summary span,
-[data-testid="stExpander"] summary svg,
-[data-testid="stExpander"] p,
-[data-testid="stExpander"] span {
-  color: #344331 !important;
-  -webkit-text-fill-color: #344331 !important;
-}
-[data-testid="stExpander"] details > summary:hover {
-  background: #f0f3eb !important;
-}
-
-/* General markdown and status text should never inherit white-on-cream. */
-[data-testid="stMarkdownContainer"],
-[data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li,
-[data-testid="stMarkdownContainer"] span,
-[data-testid="stMarkdownContainer"] strong,
-[data-testid="stMarkdownContainer"] em,
-[data-testid="stCaptionContainer"] p {
-  color: #344331;
-}
-.stChatMessage [data-testid="stMarkdownContainer"] p,
-.stChatMessage [data-testid="stMarkdownContainer"] li {
-  color: #263126 !important;
-}
-
+/* ----- base canvas ----- */
+html,body{background:var(--bg)!important}
+:root{--page-bg:none;--page-glow:rgba(255,184,77,.20);--page-tint:linear-gradient(135deg,rgba(255,184,77,.30),rgba(120,40,110,.40))}
+.stApp{background:radial-gradient(900px 520px at 88% -8%,var(--page-glow),transparent 62%),var(--page-tint),linear-gradient(rgba(23,19,33,.50),rgba(23,19,33,.80)),var(--page-bg) center/cover fixed,var(--bg)!important;color:var(--text)!important;font-family:var(--body)!important}
+[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"]{background:transparent!important;color:var(--text)!important;font-family:var(--body)!important}
+/* ----- heading motion: letter wave for page titles, gentle float for section headings ----- */
+@keyframes nv-wave{0%,55%,100%{transform:translateY(0)}27%{transform:translateY(-9px)}}
+@keyframes nv-gentle-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.wv{display:inline-block;animation:nv-wave 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*.07s)}
+.section-heading{animation:nv-gentle-float 4.6s ease-in-out infinite}
+.hero-heading{animation:nv-gentle-float 5s ease-in-out infinite}
+.block-container{max-width:1420px;padding-top:2.2rem;padding-bottom:3rem}
+header[data-testid="stHeader"],[data-testid="stToolbar"]{background:transparent!important}
+[data-testid="stHeader"] *{color:var(--text)!important}
+h1,h2,h3,h4,[data-testid="stMarkdownContainer"] h3{font-family:var(--display)!important;color:var(--text)!important}
+[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li,[data-testid="stMarkdownContainer"] span,[data-testid="stMarkdownContainer"] strong{color:var(--text)}
+.stCaption,[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:var(--muted)!important}
+a{color:var(--turq)!important}
+::selection{background:var(--coral);color:#fff}
+/* ----- sidebar ----- */
+[data-testid="stSidebar"],[data-testid="stSidebar"]>div{background:linear-gradient(180deg,#241a38 0%,#1b1429 100%)!important;color:var(--text)!important}
+[data-testid="stSidebar"]{border-right:1px solid var(--line)}
+[data-testid="stSidebar"] .block-container{padding:1.5rem 1rem}
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] span,[data-testid="stSidebar"] label,[data-testid="stSidebar"] small{color:var(--text)}
+.brand{text-align:center;padding:10px 4px 26px}
+.brand-mark{font-size:30px;background:linear-gradient(135deg,var(--mango),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-name{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--text)}
+.brand-caption{font-size:10px;letter-spacing:2px;color:var(--turq);margin-top:4px;font-weight:600}
+.nav-label{font-size:10px;letter-spacing:1.8px;color:var(--faint);font-weight:700;margin:0 0 10px 12px}
+[data-testid="stRadio"] label{font-weight:600!important;color:var(--text)!important;border-radius:12px;padding:6px 10px;transition:background .2s,transform .2s}
+[data-testid="stSidebar"] [data-testid="stRadio"]>div{gap:5px}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:var(--surface2);transform:translateX(3px)}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){background:linear-gradient(90deg,#ff718533,#a98bff33);box-shadow:inset 3px 0 0 var(--coral)}
+[data-testid="stRadio"] label p{color:var(--text)!important}
+.sidebar-note{margin-top:60px;background:linear-gradient(145deg,var(--surface2),#34234f);border:1px solid var(--line);border-radius:18px;padding:22px 14px;text-align:center;color:var(--text)}
+.sidebar-note .leaf{font-size:27px;color:var(--turq)}
+.sidebar-note p{font-size:12px;color:var(--muted);margin-bottom:0}
+.profile-mini{border-top:1px solid var(--line);margin-top:22px;padding:16px 8px;font-size:13px}
+.profile-mini span{color:var(--mango);font-size:11px}
+/* ----- page typography ----- */
+.page-kicker{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--turq);margin-bottom:8px}
+.page-title{font-family:var(--display);font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-1px;color:var(--text)}
+.page-subtitle{color:var(--muted);font-size:15px;margin:8px 0 25px}
+.section-heading{font-family:var(--display);font-size:24px;font-weight:700;color:var(--text);margin:30px 0 4px}
+.section-help{color:var(--muted);font-size:13px;margin-bottom:14px}
+.welcome-line{font-size:16px;margin:18px 0;color:var(--muted)}.welcome-line b{color:var(--mango)}
+/* ----- overview food gallery ----- */
+.overview-food-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.overview-food-card{overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.04);transition:transform .25s,box-shadow .25s}
+.overview-food-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0007}
+.overview-food-card img{display:block;width:100%;height:150px;object-fit:cover}
+.overview-food-card div{padding:10px 12px;color:var(--text);font-size:.86rem;font-weight:600}
+@media(max-width:700px){.overview-food-gallery{grid-template-columns:1fr}.overview-food-card img{height:180px}}
+/* ----- hero ----- */
+.hero-banner{position:relative;min-height:270px;border-radius:26px;padding:36px 42px;background:linear-gradient(90deg,rgba(35,20,52,.96) 0%,rgba(59,31,92,.86) 48%,rgba(88,37,79,.48) 100%),url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1800&q=85') center/cover;display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin-bottom:26px;border:1px solid #ffffff1a;box-shadow:0 18px 50px #0006}
+.hero-banner:before{content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#ffb84d55,transparent 65%)}
+.hero-copy{max-width:600px;position:relative;z-index:1}
+.hero-eyebrow{font-size:11px;letter-spacing:2px;color:var(--mango);font-weight:700}
+.hero-heading{font-family:var(--display);font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-1.2px;color:var(--text);margin:12px 0}
+.hero-description{color:#f1e2e6;max-width:470px;font-size:15px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:12px;font-weight:600;padding:6px 13px;border-radius:99px;color:#1a1326;transition:transform .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip.c1{background:var(--mango)}.chip.c2{background:var(--turq)}.chip.c3{background:var(--coral)}.chip.c4{background:var(--purple)}
+.hero-food{position:relative;width:230px;height:200px;margin-right:4%;z-index:1;flex-shrink:0}
+.hero-food .plate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;filter:drop-shadow(0 16px 18px #0007);animation:bob 5s ease-in-out infinite}
+.hero-food .orb{position:absolute;font-size:34px;filter:drop-shadow(0 6px 8px #0006)}
+.hero-food .o1{top:-6px;left:6px}.hero-food .o2{top:10px;right:-4px}.hero-food .o3{bottom:-4px;left:-6px}.hero-food .o4{bottom:6px;right:8px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+/* ----- cards ----- */
+.metric-card,.panel,.action-panel{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:19px 20px;min-height:125px;box-shadow:0 8px 24px #0004;margin-bottom:12px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.metric-card:before,.action-panel:before{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--ac,var(--mango))}
+.metric-card:hover,.panel:hover,.action-panel:hover{transform:translateY(-4px);box-shadow:0 14px 32px #0007;border-color:var(--ac,var(--purple))}
+.ac-mango{--ac:var(--mango)}.ac-coral{--ac:var(--coral)}.ac-turq{--ac:var(--turq)}.ac-purple{--ac:var(--purple)}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+.metric-icon{color:var(--ac,var(--mango));font-size:20px;font-weight:800}
+.metric-value{font-family:var(--display);font-size:28px;font-weight:800;color:var(--text);margin:10px 0 3px}
+.metric-note{font-size:12px;color:var(--faint)}
+.panel{min-height:160px;background:linear-gradient(160deg,var(--surface),var(--surface2))}
+.panel-title{font-size:14px;font-weight:700;color:var(--mango);margin-bottom:16px}
+.big-number{font-family:var(--display);font-size:32px;font-weight:800;color:var(--text)}
+.big-number span{font-size:13px;color:var(--muted);font-weight:500;font-family:var(--body)}
+.progress-track{height:12px;background:#120e1c;border-radius:20px;margin:16px 0 10px;overflow:hidden;box-shadow:inset 0 1px 3px #0008}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--mango),var(--coral));border-radius:20px;transition:width .8s ease}
+.muted-line{font-size:12px;color:var(--muted)}
+.profile-facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.profile-facts span{display:block;font-size:11px;color:var(--muted)}.profile-facts b{font-size:15px;color:var(--text)}
+.action-panel{min-height:110px}.action-panel b{color:var(--text)}
+.action-icon{color:var(--ac,var(--mango));font-size:26px;font-weight:800}
+.action-panel p{font-size:13px;color:var(--muted);margin:5px 0 0}
+.period-note{padding:12px 15px;background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--turq);border-radius:12px;font-size:13px;color:var(--muted);margin:12px 0 18px}
+.period-note b{color:var(--text)}
+.empty-state{background:var(--surface);border:1px dashed #5b4a80;border-radius:20px;text-align:center;padding:45px 20px;color:var(--muted)}
+.empty-icon{font-size:38px;color:var(--coral)}.empty-state b{display:block;font-size:18px;color:var(--text);margin:10px}.empty-state p{font-size:13px;max-width:470px;margin:auto}
+/* macro split bar */
+.macro-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#120e1c;margin:10px 0 8px}
+.macro-bar i{display:block;height:100%;transition:width .8s ease}
+.macro-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted)}
+.macro-legend b{color:var(--text)}.macro-legend em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* ----- buttons ----- */
+.stButton>button,.stFormSubmitButton>button,.stDownloadButton>button{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:12px!important;font-weight:600!important;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s!important}
+.stButton>button:hover,.stFormSubmitButton>button:hover{border-color:var(--turq)!important;color:var(--turq)!important;transform:translateY(-2px);box-shadow:0 8px 20px #0006}
+.stButton>button:active,.stFormSubmitButton>button:active{transform:translateY(0) scale(.98)}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(135deg,var(--mango),var(--coral))!important;color:#26121f!important;border:none!important;font-weight:700!important;box-shadow:0 8px 22px #ff718540}
+.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button[kind="primary"]:hover{color:#26121f!important;box-shadow:0 12px 28px #ff718570;filter:brightness(1.06)}
+.stButton>button[kind="primary"] p,.stFormSubmitButton>button[kind="primary"] p{color:#26121f!important}
+/* ----- inputs ----- */
+[data-testid="stWidgetLabel"] p,.stTextInput label,.stNumberInput label,.stSelectbox label,.stFileUploader label,.stRadio label,.stCheckbox label{color:var(--text)!important;font-weight:600!important}
+.stTextInput input,.stNumberInput input,.stTextArea textarea,[data-baseweb="input"] input,[data-baseweb="textarea"] textarea{background:var(--surface2)!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;border-radius:10px!important}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="select"]>div{background:var(--surface2)!important;border-color:var(--line)!important;border-radius:10px!important;color:var(--text)!important}
+[data-baseweb="input"]:focus-within,[data-baseweb="select"]>div:focus-within{border-color:var(--purple)!important;box-shadow:0 0 0 3px #a98bff33!important}
+[data-baseweb="select"] *{color:var(--text)!important}[data-baseweb="select"] svg{fill:var(--mango)!important}
+[data-baseweb="popover"],[data-baseweb="popover"]>div,[data-baseweb="menu"],[data-baseweb="list"],[role="listbox"]{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line);border-radius:12px}
+[role="option"]{background:transparent!important;color:var(--text)!important}[role="option"] *{color:var(--text)!important}
+[role="option"]:hover,[role="option"][aria-selected="true"]{background:#a98bff33!important}
+.stNumberInput button{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+.stTextInput input::placeholder{color:var(--faint)!important;-webkit-text-fill-color:var(--faint)!important}
+[data-testid="stFileUploaderDropzone"]{background:var(--surface)!important;border:2px dashed #6c55a0!important;border-radius:18px!important;transition:border-color .2s,background .2s}
+[data-testid="stFileUploaderDropzone"]:hover{border-color:var(--mango)!important;background:var(--surface2)!important}
+[data-testid="stFileUploaderDropzone"] *{color:var(--text)!important}
+[data-testid="stFileUploaderDropzone"] button{background:var(--surface2)!important;border:1px solid var(--line)!important}
+[data-testid="stFileUploader"] small{color:var(--muted)!important}
+/* horizontal radio (dashboard period) as pills */
+.stMain [data-testid="stRadio"][role="radiogroup"] label,.stMain div[role="radiogroup"] label{background:var(--surface);border:1px solid var(--line);padding:7px 16px}
+.stMain div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#ffb84d33,#ff718533);border-color:var(--mango)}
+/* ----- feedback, status, data ----- */
+[data-testid="stAlert"]{background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:var(--text)!important}
+[data-testid="stAlert"] p,[data-testid="stAlert"] span,[data-testid="stAlert"] div{color:var(--text)!important}
+[data-testid="stToast"],[data-testid="stToastContainer"]>div{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--turq)!important;border-radius:14px!important;box-shadow:0 12px 30px #000a!important}
+[data-testid="stToast"] *{color:var(--text)!important}
+.stProgress>div>div{background:#120e1c!important;border-radius:20px}
+.stProgress>div>div>div>div{background:linear-gradient(90deg,var(--turq),var(--purple))!important;border-radius:20px}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)!important}
+[data-testid="stMetric"]{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+[data-testid="stMetricLabel"] *{color:var(--muted)!important}[data-testid="stMetricValue"]{color:var(--mango)!important;font-family:var(--display)}
+[data-testid="stVerticalBlockBorderWrapper"]{border-color:var(--line)!important;border-radius:18px!important;background:var(--surface)}
+[data-testid="stCode"],.stCodeBlock,pre,code{background:#120e1c!important;color:var(--turq)!important;border-radius:12px}
+.stTabs [data-baseweb="tab-list"]{gap:8px}
+.stTabs [data-baseweb="tab"]{background:var(--surface2);border-radius:10px 10px 0 0;color:var(--text)}
+.stSpinner>div{border-top-color:var(--coral)!important}
+/* ----- expanders ----- */
+[data-testid="stExpander"]{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;overflow:hidden}
+[data-testid="stExpander"] details,[data-testid="stExpander"] details>summary,[data-testid="stExpander"] [data-testid="stExpanderDetails"]{background:transparent!important;color:var(--text)!important}
+[data-testid="stExpander"] summary{transition:background .2s}[data-testid="stExpander"] summary:hover{background:var(--surface2)!important}
+[data-testid="stExpander"] summary p,[data-testid="stExpander"] summary span,[data-testid="stExpander"] summary svg{color:var(--mango)!important;font-weight:600}
+[data-testid="stExpander"] p,[data-testid="stExpander"] li,[data-testid="stExpander"] span{color:var(--text)}
+/* ----- chat ----- */
+[data-testid="stChatMessage"]{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:18px!important;padding:14px 16px!important;margin:10px 0!important}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]),[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]){background:linear-gradient(135deg,#3a2358,#4a2a5e)!important;border-color:var(--purple)!important}
+[data-testid="stChatMessage"] *{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+[data-testid="stChatMessage"] pre,[data-testid="stChatMessage"] code{background:#120e1c!important;color:var(--turq)!important;-webkit-text-fill-color:var(--turq)!important}
+[data-testid="stBottom"],[data-testid="stBottom"]>div,[data-testid="stBottomBlockContainer"]{background:transparent!important}
+[data-testid="stChatInput"],[data-testid="stChatInput"]>div{background:var(--surface2)!important;border-color:var(--line)!important;border-radius:16px!important;box-shadow:none!important}
+[data-testid="stChatInput"]:focus-within{box-shadow:0 0 0 3px #a98bff33!important}
+[data-testid="stChatInput"] textarea{background:transparent!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;caret-color:var(--mango)!important}
+[data-testid="stChatInput"] textarea::placeholder{color:var(--faint)!important;-webkit-text-fill-color:var(--faint)!important;opacity:1!important}
+[data-testid="stChatInput"] button{background:linear-gradient(135deg,var(--mango),var(--coral))!important;border:none!important;border-radius:12px!important}
+[data-testid="stChatInput"] button svg{fill:#26121f!important;color:#26121f!important}
+/* ----- moving food strip at the bottom of every page ----- */
+.food-run{position:fixed;left:0;right:0;bottom:0;height:52px;overflow:hidden;pointer-events:none;z-index:5;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.food-run-track{display:flex;align-items:center;width:max-content;height:100%;animation:nv-run 38s linear infinite}
+.food-run-track span{font-size:30px;margin:0 24px;display:inline-block;filter:drop-shadow(0 4px 6px #0008);animation:nv-hop 2.2s ease-in-out infinite;animation-delay:calc(var(--d)*.25s)}
+@keyframes nv-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes nv-hop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.block-container{padding-bottom:6rem!important}
+/* ----- responsive + motion ----- */
+@media(max-width:800px){.page-title{font-size:30px}.hero-banner{padding:26px;flex-direction:column;align-items:flex-start;gap:10px}.hero-heading{font-size:32px}.hero-food{width:160px;height:140px;margin:0}.hero-food .plate{font-size:84px}.hero-food .orb{font-size:24px}.profile-facts{grid-template-columns:1fr 1fr}.block-container{padding-left:1rem;padding-right:1rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>''',unsafe_allow_html=True)
 initialize_database()
 for k,v in {'profile_saved':False,'profile':{},'predictions':None,'predicted_food':None,'confidence':None,'nutrition':None,'nutrition_source':None,'uploaded_key':None,'gemini_previous_id':None,'gemini_messages':[]}.items():
@@ -350,12 +300,31 @@ def daily():
     return calculate_daily_calories(p['weight'],p['height'],p['age'],p['gender'],p['activity'])
 
 
-# ---------- Premium Wellness UI ----------
-def page_header(kicker, title, subtitle):
-    st.markdown(f'<div class="page-kicker">{kicker}</div><div class="page-title">{title}</div><div class="page-subtitle">{subtitle}</div>', unsafe_allow_html=True)
+# ---------- UI helpers ----------
+ACCENTS=['mango','coral','turq','purple']
+def wave(text):
+    # Wraps each letter in a span so the title can ripple like a wave (words stay unbroken).
+    i=0;words=[]
+    for w in str(text).split(' '):
+        chars=''
+        for ch in w:
+            chars+=f'<span class="wv" style="--i:{i}">{ch}</span>';i+=1
+        i+=1;words.append(f'<span style="white-space:nowrap">{chars}</span>')
+    return ' '.join(words)
 
-def metric_card(label, value, note, icon):
-    st.markdown(f'<div class="metric-card"><div class="metric-top"><span>{label}</span><span class="metric-icon">{icon}</span></div><div class="metric-value">{value}</div><div class="metric-note">{note}</div></div>', unsafe_allow_html=True)
+def page_header(kicker, title, subtitle):
+    st.markdown(f'<div class="page-kicker">{kicker}</div><div class="page-title" aria-label="{title}"><span aria-hidden="true">{wave(title)}</span></div><div class="page-subtitle">{subtitle}</div>', unsafe_allow_html=True)
+
+def metric_card(label, value, note, icon, accent=None):
+    accent=accent or ACCENTS[sum(ord(ch) for ch in str(label))%4]
+    st.markdown(f'<div class="metric-card ac-{accent}"><div class="metric-top"><span>{label}</span><span class="metric-icon">{icon}</span></div><div class="metric-value">{value}</div><div class="metric-note">{note}</div></div>', unsafe_allow_html=True)
+
+def macro_split(protein,carbs,fat,title='Where the energy comes from'):
+    # Share of calories from each macronutrient, using the same 4/4/9 kcal-per-gram factors as calc_nutrition.
+    kp,kc,kf=4*protein,4*carbs,9*fat;tot=kp+kc+kf
+    if tot<=0:return
+    pp,pc,pf=kp/tot*100,kc/tot*100,kf/tot*100
+    st.markdown(f'<div class="panel" style="min-height:0"><div class="panel-title">{title}</div><div class="macro-bar"><i style="width:{pp:.1f}%;background:var(--coral)"></i><i style="width:{pc:.1f}%;background:var(--turq)"></i><i style="width:{pf:.1f}%;background:var(--purple)"></i></div><div class="macro-legend"><span><em style="background:var(--coral)"></em>Protein <b>{pp:.0f}%</b></span><span><em style="background:var(--turq)"></em>Carbohydrates <b>{pc:.0f}%</b></span><span><em style="background:var(--purple)"></em>Fat <b>{pf:.0f}%</b></span></div></div>',unsafe_allow_html=True)
 
 def show_cooking_guide(food):
     guide=recipe_guides.get(norm(food))
@@ -364,8 +333,7 @@ def show_cooking_guide(food):
         st.warning(f'No guide entry was found for {food.title()}. Check that recipe_guides.json is saved at: {GUIDES}')
         st.caption(f'Loaded cooking guides: {len(recipe_guides)} / 80')
         return
-    with st.container(border=True):
-        st.subheader(guide.get('recipe_name',food.title()))
+    with st.expander(f"🍳  {guide.get('recipe_name',food.title())} — recipe & preparation details",expanded=True):
         if guide.get('source_type')=='dataset':
             st.caption('Source: 6000+ Indian Food Recipes Dataset, Mendeley Data (CC BY 4.0). The recipe title may describe a regional or preparation variation.')
         else:
@@ -419,6 +387,33 @@ with st.sidebar:
 
 page=page.split('  ',1)[-1] if '  ' in page else page
 
+# Background photo + glow colour for each page. Swap any photo id below to change that page's background.
+PAGE_THEME={
+ 'Overview':('photo-1490645935967-10de6ba17061','rgba(255,184,77,.28)','linear-gradient(135deg,rgba(255,184,77,.32),rgba(120,40,110,.42))'),
+ 'Analyze Food':('photo-1504674900247-0877df9cc836','rgba(255,113,133,.28)','linear-gradient(135deg,rgba(255,113,133,.32),rgba(90,30,90,.46))'),
+ 'Nutrition Dashboard':('photo-1498837167922-ddd27525d352','rgba(84,219,200,.26)','linear-gradient(135deg,rgba(84,219,200,.28),rgba(30,50,110,.46))'),
+ 'Meal History':('photo-1493770348161-369560ae357d','rgba(169,139,255,.28)','linear-gradient(135deg,rgba(169,139,255,.32),rgba(70,30,110,.46))'),
+ 'NutriVision AI':('photo-1466637574441-749b8f19452f','rgba(84,219,200,.22)','linear-gradient(135deg,rgba(84,219,200,.24),rgba(120,60,200,.42))'),
+ 'About':('photo-1512621776951-a57141f2eefd','rgba(255,184,77,.24)','linear-gradient(135deg,rgba(255,184,77,.26),rgba(40,90,100,.42))'),
+}
+_pid,_glow,_tint=PAGE_THEME.get(page,PAGE_THEME['Overview'])
+st.markdown(f"<style>.stApp{{--page-bg:url('https://images.unsplash.com/{_pid}?auto=format&fit=crop&w=2000&q=80');--page-glow:{_glow};--page-tint:{_tint}}}</style>",unsafe_allow_html=True)
+
+# Small moving food strip along the bottom edge; each page has its own set.
+PAGE_FOODS={
+ 'Overview':'🍛🥭🌶️🥥🍚🥗🍋🍲',
+ 'Analyze Food':'🥘🍲🥟🍢🍛🥞🍤🍜',
+ 'Nutrition Dashboard':'🥕🥦🍅🍎🥑🍇🍉🥬',
+ 'Meal History':'🍮🍡🥧🍩🍪🧁🍰🍥',
+ 'NutriVision AI':'🥗🍓🫐🥝🍍🥒🌽🍊',
+ 'About':'🌶️🧄🧅🥜🌿🍯🥥🍅',
+}
+import re as _re
+_foods=_re.findall(r'.\ufe0f?',PAGE_FOODS.get(page,PAGE_FOODS['Overview']))
+_row=''.join(f'<span style="--d:{k}">{f}</span>' for k,f in enumerate(_foods))
+_lift=88 if page=='NutriVision AI' else 0   # keep clear of the chat box on the assistant page
+st.markdown(f'<div class="food-run" style="bottom:{_lift}px"><div class="food-run-track">{_row*4}</div></div>',unsafe_allow_html=True)
+
 if page=='Overview':
     h=load_history_frame();today=pd.Timestamp.now().normalize()
     today_h=h[h.created_at.dt.normalize()==today] if not h.empty else h
@@ -426,7 +421,18 @@ if page=='Overview':
     today_cal=float(today_h.calories.sum()) if not today_h.empty else 0
     protein=float(today_h.protein.sum()) if not today_h.empty else 0
     page_header('YOUR PERSONAL NUTRITION SPACE','Eat well. Understand better.','A thoughtful way to understand what is on your plate.')
-    st.markdown('<div class="hero-banner"><div class="hero-copy"><div class="hero-eyebrow">NUTRIVISION AI</div><div class="hero-heading">Good food starts<br>with understanding.</div><div class="hero-description">Recognise Indian meals, explore nutrition and build mindful habits — one plate at a time.</div></div><div class="hero-food">🥗</div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="hero-banner"><div class="hero-copy"><div class="hero-eyebrow">NUTRIVISION AI</div><div class="hero-heading">Good food starts<br>with understanding.</div><div class="hero-description">Recognise Indian meals, explore nutrition and build mindful habits — one plate at a time.</div><div class="chip-row"><span class="chip c1">Photo recognition</span><span class="chip c2">IFCT 2017 nutrition</span><span class="chip c3">Cooking guides</span><span class="chip c4">AI assistant</span></div></div><div class="hero-food"><div class="plate">🍛</div><span class="orb o1">🌶️</span><span class="orb o2">🥭</span><span class="orb o3">🫓</span><span class="orb o4">🥥</span></div></div>',unsafe_allow_html=True)
+    st.markdown(
+        '''
+        <div class="overview-food-gallery">
+          <div class="overview-food-card"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85" alt="Fresh colourful ingredients"><div>Fresh ingredients</div></div>
+          <div class="overview-food-card"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85" alt="Balanced meal bowl"><div>Balanced meals</div></div>
+          <div class="overview-food-card"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=85" alt="Mindful healthy eating"><div>Mindful choices</div></div>
+        </div>
+        ''',
+        unsafe_allow_html=True
+    )
+
     if not st.session_state.profile_saved:
         st.markdown('<div class="section-heading">Get started</div><div class="section-help">Create your nutrition profile to calculate a personalized daily calorie estimate.</div>',unsafe_allow_html=True)
         with st.form('profile_form'):
@@ -442,9 +448,9 @@ if page=='Overview':
         p=st.session_state.profile;bmi=calculate_bmi(p['weight'],p['height'])
         st.markdown(f"<div class='welcome-line'>Welcome back, <b>{p['name']}</b></div>",unsafe_allow_html=True)
         a,b,c=st.columns(3)
-        with a:metric_card('Daily calorie target',f'{target:,.0f} kcal','Estimated from your profile','◉')
-        with b:metric_card('Calories logged today',f'{today_cal:,.0f} kcal','From meals you have saved','◌')
-        with c:metric_card('Protein logged today',f'{protein:.1f} g','Across today’s saved meals','⌁')
+        with a:metric_card('Daily calorie target',f'{target:,.0f} kcal','Estimated from your profile','◉','mango')
+        with b:metric_card('Calories logged today',f'{today_cal:,.0f} kcal','From meals you have saved','◌','coral')
+        with c:metric_card('Protein logged today',f'{protein:.1f} g','Across today’s saved meals','⌁','turq')
         st.markdown('<div class="section-heading">Your nutrition at a glance</div><div class="section-help">Only meals saved in NutriVision are included in these totals.</div>',unsafe_allow_html=True)
         left,right=st.columns([1.1,1])
         with left:
@@ -455,10 +461,10 @@ if page=='Overview':
     st.markdown('<div class="section-heading">Make your next move</div>',unsafe_allow_html=True)
     a,b=st.columns(2)
     with a:
-        st.markdown('<div class="action-panel"><div class="action-icon">＋</div><b>Analyze a meal</b><p>Upload a food photo and estimate its nutrition.</p></div>',unsafe_allow_html=True)
+        st.markdown('<div class="action-panel ac-coral"><div class="action-icon">＋</div><b>Analyze a meal</b><p>Upload a food photo and estimate its nutrition.</p></div>',unsafe_allow_html=True)
         if st.button('Go to food analysis',use_container_width=True):st.session_state._nav_target='Analyze Food';st.rerun()
     with b:
-        st.markdown('<div class="action-panel"><div class="action-icon">↗</div><b>Explore your dashboard</b><p>Understand your logged meals and nutrition trends.</p></div>',unsafe_allow_html=True)
+        st.markdown('<div class="action-panel ac-turq"><div class="action-icon">↗</div><b>Explore your dashboard</b><p>Understand your logged meals and nutrition trends.</p></div>',unsafe_allow_html=True)
         if st.button('Open nutrition dashboard',use_container_width=True):st.session_state._nav_target='Nutrition Dashboard';st.rerun()
 
 elif page=='Analyze Food':
@@ -472,7 +478,7 @@ elif page=='Analyze Food':
         img=Image.open(up).convert('RGB');a,b=st.columns([1,1.2])
         with a:st.image(img,caption='Uploaded food image',use_container_width=True)
         with b:
-            st.markdown('<div class="panel"><div class="panel-title">Ready for analysis?</div><p class="section-help">NutriVision uses your trained EfficientNet-B0 model to rank the most likely food classes.</p></div>',unsafe_allow_html=True)
+            st.markdown('<div class="panel ac-purple"><div class="panel-title">Ready for analysis?</div><p class="section-help">NutriVision uses your trained EfficientNet-B0 model to rank the most likely food classes.</p></div>',unsafe_allow_html=True)
             if st.button('Analyze food image',type='primary',use_container_width=True):
                 with st.spinner('EfficientNet-B0 is analyzing your image…'):predictions=predict(img)
                 st.session_state.predictions=predictions;st.session_state.predicted_food=predictions[0]['food'];st.session_state.confidence=predictions[0]['confidence'];st.session_state.nutrition=None;st.session_state.nutrition_source=None;st.rerun()
@@ -480,9 +486,9 @@ elif page=='Analyze Food':
         food=st.session_state.predicted_food;conf=st.session_state.confidence
         st.markdown('<div class="section-heading">02 · Recognition result</div>',unsafe_allow_html=True)
         a,b,c=st.columns(3)
-        with a:metric_card('Detected food',food.title(),'Top model prediction','⌖')
-        with b:metric_card('Confidence',f'{conf:.1f}%','Model prediction score','◉')
-        with c:metric_card('Recognition model','EfficientNet-B0','Trained image classifier','✧')
+        with a:metric_card('Detected food',food.title(),'Top model prediction','⌖','mango')
+        with b:metric_card('Confidence',f'{conf:.1f}%','Model prediction score','◉','coral')
+        with c:metric_card('Recognition model','EfficientNet-B0','Trained image classifier','✧','purple')
         with st.expander('View top 5 predictions'):
             for x in st.session_state.predictions:
                 st.write(f"**{x['food'].title()}** · {x['confidence']:.2f}%");st.progress(min(int(x['confidence']),100))
@@ -497,17 +503,18 @@ elif page=='Analyze Food':
         if st.session_state.nutrition:
             n=st.session_state.nutrition
             a,b,c,d=st.columns(4)
-            with a:metric_card('Energy',f"{n['calories']:.0f} kcal",f"For {n['portion']:.0f} g portion",'◉')
-            with b:metric_card('Protein',f"{n['protein']:.1f} g",'Estimated protein','P')
-            with c:metric_card('Carbohydrates',f"{n['carbs']:.1f} g",'Estimated carbohydrates','C')
-            with d:metric_card('Fat',f"{n['fat']:.1f} g",'Estimated total fat','F')
+            with a:metric_card('Energy',f"{n['calories']:.0f} kcal",f"For {n['portion']:.0f} g portion",'◉','mango')
+            with b:metric_card('Protein',f"{n['protein']:.1f} g",'Estimated protein','P','coral')
+            with c:metric_card('Carbohydrates',f"{n['carbs']:.1f} g",'Estimated carbohydrates','C','turq')
+            with d:metric_card('Fat',f"{n['fat']:.1f} g",'Estimated total fat','F','purple')
+            macro_split(n['protein'],n['carbs'],n['fat'])
             st.caption(f"Calculation source: {st.session_state.nutrition_source}")
             if st.session_state.profile_saved:
                 pct=calculate_meal_percentage(n['calories'],daily())
                 st.info(f"This portion represents approximately **{pct:.1f}%** of your estimated daily calorie requirement.")
             if st.button('Save this meal',type='primary'):
                 pct=calculate_meal_percentage(n['calories'],daily()) if st.session_state.profile_saved else 0
-                save_meal(food,conf,n['portion'],n['calories'],n['protein'],n['carbs'],n['fat'],pct);st.success('Meal saved to your history.')
+                save_meal(food,conf,n['portion'],n['calories'],n['protein'],n['carbs'],n['fat'],pct);st.success('Meal saved to your history.');st.toast(f'{food.title()} saved to your meal history',icon='✅')
             st.caption('Nutrition values are estimates. The app prioritizes prototype recipe + IFCT 2017, then IFCT matching, then a clearly labeled class-level fallback estimate.')
             # Cooking & preparation is rendered above from recipe_guides.json for every recognised food.
 
@@ -524,26 +531,20 @@ elif page=='Nutrition Dashboard':
         target=daily() if st.session_state.profile_saved else 0
         st.markdown(f'<div class="period-note">Showing saved meals from <b>{start.strftime("%d %b %Y")}</b> to <b>{now.strftime("%d %b %Y")}</b>. All totals below use this period.</div>',unsafe_allow_html=True)
         a,b,c,d=st.columns(4)
-        with a:metric_card('Meals logged',str(meals),f'In {period.lower()}','◌')
-        with b:metric_card('Calories consumed',f'{calories:,.0f} kcal','Sum of saved meals','◉')
-        with c:metric_card('Protein consumed',f'{protein:.1f} g','Sum of saved meals','P')
-        with d:metric_card('Carbohydrates consumed',f'{carbs:.1f} g','Sum of saved meals','C')
+        with a:metric_card('Meals logged',str(meals),f'In {period.lower()}','◌','purple')
+        with b:metric_card('Calories consumed',f'{calories:,.0f} kcal','Sum of saved meals','◉','mango')
+        with c:metric_card('Protein consumed',f'{protein:.1f} g','Sum of saved meals','P','coral')
+        with d:metric_card('Carbohydrates consumed',f'{carbs:.1f} g','Sum of saved meals','C','turq')
         if period=='Today' and target:
             st.markdown('<div class="section-heading">Daily calorie progress</div><div class="section-help">Compared with your estimated daily calorie target.</div>',unsafe_allow_html=True)
             pct=min(calories/target*100,100) if target else 0
             st.markdown(f"<div class='panel'><div class='big-number'>{calories:,.0f} <span>/ {target:,.0f} kcal</span></div><div class='progress-track'><div class='progress-fill' style='width:{pct:.1f}%'></div></div><div class='muted-line'>{pct:.1f}% of target · {max(target-calories,0):,.0f} kcal remaining</div></div>",unsafe_allow_html=True)
         st.markdown('<div class="section-heading">Macronutrient breakdown</div><div class="section-help">Total grams from meals saved during the selected period. These are intake totals, not recommended targets.</div>',unsafe_allow_html=True)
         a,b,c=st.columns(3)
-        for col,label,value in [(a,'Protein',protein),(b,'Carbohydrates',carbs),(c,'Fat',fat)]:
-            with col:metric_card(label,f'{value:.1f} g',f'Total in {period.lower()}','◈')
-        st.markdown('<div class="section-heading">Calories by day</div><div class="section-help">Each bar represents calories from meals saved on that date.</div>',unsafe_allow_html=True)
-        if not filtered.empty:
-            daily_data=filtered.assign(day=filtered.created_at.dt.strftime('%d %b')).groupby('day',sort=False).calories.sum()
-            st.bar_chart(daily_data)
-            st.markdown('<div class="section-heading">Foods contributing to your calories</div>',unsafe_allow_html=True)
-            food_data=filtered.groupby('food').calories.sum().sort_values(ascending=False).head(10)
-            st.bar_chart(food_data)
-        else:st.info('No meals were saved during this period.')
+        for col,label,value,ac in [(a,'Protein',protein,'coral'),(b,'Carbohydrates',carbs,'turq'),(c,'Fat',fat,'purple')]:
+            with col:metric_card(label,f'{value:.1f} g',f'Total in {period.lower()}','◈',ac)
+        macro_split(protein,carbs,fat,'Calorie share by macronutrient')
+        if filtered.empty:st.info('No meals were saved during this period.')
     st.caption('Important: NutriVision counts only meals that you analyze and save. It does not automatically know about food eaten but not logged.')
 
 elif page=='Meal History':
@@ -614,9 +615,9 @@ elif page=='NutriVision AI':
 else:
     page_header('PROJECT INFORMATION','About NutriVision','An AI-powered Indian food recognition and nutrition estimation system.')
     a,b,c=st.columns(3)
-    with a:metric_card('Food classes',str(len(class_names)),'EfficientNet-B0 classifier','⌖')
-    with b:metric_card('IFCT records',f'{len(df):,}','Indian Food Composition Tables','◈')
-    with c:metric_card('Cooking guides',f'{len(recipe_guides):,}','Guides mapped to model classes','⌁')
+    with a:metric_card('Food classes',str(len(class_names)),'EfficientNet-B0 classifier','⌖','mango')
+    with b:metric_card('IFCT records',f'{len(df):,}','Indian Food Composition Tables','◈','turq')
+    with c:metric_card('Cooking guides',f'{len(recipe_guides):,}','Guides mapped to model classes','⌁','coral')
     st.markdown('<div class="section-heading">System architecture</div>',unsafe_allow_html=True)
     st.code('Food Image → EfficientNet-B0 → Food Class + Confidence → Portion Selection → Prototype Recipe + IFCT 2017 → Calories & Macronutrients → Personalized Context → SQLite Meal History / Dashboard → Gemini Assistant')
     st.markdown('<div class="section-heading">Technology stack</div>',unsafe_allow_html=True)
